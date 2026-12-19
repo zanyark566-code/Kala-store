@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALA</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 14px; background: #f6f7f9; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+    .cats button { padding: 8px 14px; border: none; border-radius: 20px; background: #e0e4ea; cursor: pointer; white-space: nowrap; }
+    .cats button.active { background: #1a73e8; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; background: #eee; }
+  </style>
+</head>
+<body>
+  <div id="cats" class="cats"></div>
+  <div id="grid" class="grid"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
+      authDomain: "kala-e-nwe.firebaseapp.com",
+      projectId: "kala-e-nwe",
+      storageBucket: "kala-e-nwe.firebasestorage.app",
+      messagingSenderId: "439271512704",
+      appId: "1:439271512704:web:e93a552f4ade3386fb6465",
+      measurementId: "G-63ZS9906W8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let allProducts = [];
+    let selectedCat = "هەموو";
+
+    async function init() {
+      const catSnap = await getDocs(collection(db, "categories"));
+      const cats = ["هەموو"];
+      catSnap.forEach(d => cats.push(d.data().name));
+
+      const catsEl = document.getElementById("cats");
+      cats.forEach(c => {
+        const btn = document.createElement("button");
+        btn.textContent = c;
+        if (c === selectedCat) btn.classList.add("active");
+        btn.onclick = () => {
+          selectedCat = c;
+          [...catsEl.children].forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        };
+        catsEl.appendChild(btn);
+      });
+
+      const prodSnap = await getDocs(collection(db, "products"));
+      allProducts = prodSnap.docs.map(d => d.data());
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("grid");
+      const list = selectedCat === "هەموو"
+        ? allProducts
+        : allProducts.filter(p => p.category === selectedCat);
+
+      grid.innerHTML = list.map(p => `
+        <div class="card">
+          ${p.image ? `<img src="${p.image}" alt="${p.name || ""}" />` : ""}
+          <h4>${p.name || ""}</h4>
+          <div>${p.category || ""}</div>
+          <b>${p.price ?? ""}</b>
+        </div>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
