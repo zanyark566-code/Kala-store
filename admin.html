@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALA Admin</title>
+  <style>
+    body { font-family: sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; background: #f6f7f9; }
+    .card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    input, select, button { padding: 10px; margin: 6px 0; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; }
+    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .danger { background: #c62828; width: auto; padding: 6px 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h2>بەڕێوەبردنی KALA Admin</h2>
+
+  <div id="loginBox" class="card">
+    <h3>چوونەژوورەوەی ئەدمین</h3>
+    <input id="email" type="email" placeholder="ئیمەیڵی ئەدمین" />
+    <input id="password" type="password" placeholder="وشەی نهێنی" />
+    <button id="loginBtn">چوونەژوورەوە</button>
+    <p id="authMsg"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <h3>زیادکردنی Category</h3>
+      <input id="catName" placeholder="ناوی پۆلێن (بۆ نموونە: ئەلیکترۆنیات)" />
+      <button id="addCatBtn">زیادکردنی پۆلێن</button>
+    </div>
+
+    <div class="card">
+      <h3>زیادکردنی کاڵای نوێ</h3>
+      <input id="prodName" placeholder="ناوی کاڵا" />
+      <input id="prodPrice" type="number" step="any" placeholder="نرخ" />
+      <select id="prodCat"></select>
+      <input id="prodImg" placeholder="لینکی وێنەی کاڵا (URL)" />
+      <label><input id="prodStock" type="checkbox" checked /> بەردەستە (In Stock)</label>
+      <button id="addProdBtn">پاشەکەوتکردنی کاڵا</button>
+    </div>
+
+    <div class="card">
+      <h3>لیستی کاڵاکان</h3>
+      <div id="prodList"></div>
+    </div>
+
+    <button id="logoutBtn" class="danger">چوونە دەرەوە</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
+      authDomain: "kala-e-nwe.firebaseapp.com",
+      projectId: "kala-e-nwe",
+      storageBucket: "kala-e-nwe.firebasestorage.app",
+      messagingSenderId: "439271512704",
+      appId: "1:439271512704:web:e93a552f4ade3386fb6465",
+      measurementId: "G-63ZS9906W8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const ADMIN_UID = "nNtc0LQC4xTwvVN0Rj1NmdMOR3i1";
+
+    const loginBox = document.getElementById("loginBox");
+    const panel = document.getElementById("panel");
+    const authMsg = document.getElementById("authMsg");
+    const prodCat = document.getElementById("prodCat");
+    const prodList = document.getElementById("prodList");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      try {
+        await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+      } catch (e) {
+        authMsg.textContent = e.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user && user.uid === ADMIN_UID) {
+        loginBox.classList.add("hidden");
+        panel.classList.remove("hidden");
+        await loadCategories();
+        await loadProducts();
+      } else {
+        panel.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+        if (user) authMsg.textContent = "ئەم هەژمارە دەسەڵاتی ئەدمینی نییە.";
+      }
+    });
+
+    async function loadCategories() {
+      const snap = await getDocs(collection(db, "categories"));
+      prodCat.innerHTML = "";
+      snap.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.data().name;
+        opt.textContent = d.data().name;
+        prodCat.appendChild(opt);
+      });
+    }
+
+    document.getElementById("addCatBtn").onclick = async () => {
+      const name = catName.value.trim();
+      if (!name) return;
+      await addDoc(collection(db, "categories"), { name });
+      catName.value = "";
+      await loadCategories();
+    };
+
+    document.getElementById("addProdBtn").onclick = async () => {
+      const name = prodName.value.trim();
+      const price = Number(prodPrice.value);
+      const category = prodCat.value;
+      const image = prodImg.value.trim();
+      const inStock = prodStock.checked;
+      if (!name || !category) return;
+      await addDoc(collection(db, "products"), { name, price, category, image, inStock });
+      prodName.value = prodPrice.value = prodImg.value = "";
+      await loadProducts();
+    };
+
+    async function loadProducts() {
+      const snap = await getDocs(collection(db, "products"));
+      prodList.innerHTML = "";
+      snap.forEach(d => {
+        const p = d.data();
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `<span><b>${p.name || d.id}</b> — ${p.category || ""} — ${p.price ?? ""}</span>`;
+        const del = document.createElement("button");
+        del.textContent = "سڕینەوە";
+        del.className = "danger";
+        del.onclick = async () => { await deleteDoc(doc(db, "products", d.id)); await loadProducts(); };
+        div.appendChild(del);
+        prodList.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
