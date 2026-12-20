@@ -1,98 +1,41 @@
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
-      authDomain: "kala-e-nwe.firebaseapp.com",
-      projectId: "kala-e-nwe",
-      storageBucket: "kala-e-nwe.firebasestorage.app",
-      messagingSenderId: "439271512704",
-      appId: "1:439271512704:web:e93a552f4ade3386fb6465",
-      measurementId: "G-63ZS9906W8"
-    };
+rules_version = '2';
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    let allProducts = [];
-    let selectedCat = "هەموو";
+service cloud.firestore {
+  match /databases/{database}/documents {
 
-    function esc(v) {
-      return String(v ?? "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
     }
 
-    function showError(text) {
-      const grid = document.getElementById("grid");
-      grid.innerHTML = `<div class="msg err">${esc(text)}</div>`;
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
-    async function init() {
-      const catsEl = document.getElementById("cats");
-      const cats = ["هەموو"];
-
-      try {
-        const catSnap = await getDocs(collection(db, "categories"));
-        catSnap.forEach(d => {
-          const name = String(d.data()?.name ?? "").trim();
-          if (name && !cats.includes(name)) cats.push(name);
-        });
-      } catch (err) {
-        console.error("Categories error:", err);
-        showError(`هەڵە لە پۆلێنەکان: ${err.code || err.message}`);
-        return;
-      }
-
-      catsEl.innerHTML = "";
-      cats.forEach(c => {
-        const btn = document.createElement("button");
-        btn.textContent = c;
-        if (c === selectedCat) btn.classList.add("active");
-        btn.onclick = () => {
-          selectedCat = c;
-          [...catsEl.children].forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          render();
-        };
-        catsEl.appendChild(btn);
-      });
-
-      try {
-        const prodSnap = await getDocs(collection(db, "products"));
-        allProducts = prodSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (!allProducts.length) {
-          showError("Firestore 0 documents returned from products");
-          return;
-        }
-        render();
-      } catch (err) {
-        console.error("Products error:", err);
-        showError(`هەڵە لە کاڵاکان: ${err.code || err.message}`);
-      }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
-    function render() {
-      const grid = document.getElementById("grid");
-      const currentCat = selectedCat.trim();
-      const list = currentCat === "هەموو"
-        ? allProducts
-        : allProducts.filter(p => String(p.category ?? "").trim() === currentCat);
+    match /orders/{id} {
+      allow create: if
+        request.resource.data.keys().hasAll([
+          "customerName", "phone", "address",
+          "items", "total", "status", "createdAt"
+        ])
+        && request.resource.data.customerName is string
+        && request.resource.data.phone is string
+        && request.resource.data.address is string
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 30
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.status == "pending";
 
-      if (!list.length) {
-        grid.innerHTML = `<div class="msg">هیچ کاڵایەک لەم پۆلێنەدا نییە.</div>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(p => `
-        <div class="card">
-          ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" />` : ""}
-          <h4>${esc(p.name)}</h4>
-          <div>${esc(p.category)}</div>
-          <b>${esc(p.price ?? "")}</b>
-        </div>
-      `).join("");
+      allow read, update, delete: if isAdmin();
     }
-
-    init();
-  </script>
+  }
+}
