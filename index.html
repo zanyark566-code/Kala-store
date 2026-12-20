@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KALA</title>
   <style>
-    body { font-family: sans-serif; margin: 0; padding: 14px; background: #f6f7f9; }
+    body { font-family: sans-serif; margin: 0; padding: 14px; background: #f6f7f9; color: #1f2937; }
     .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
     .cats button { padding: 8px 14px; border: none; border-radius: 20px; background: #e0e4ea; cursor: pointer; white-space: nowrap; }
     .cats button.active { background: #1a73e8; color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .card { background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
     .card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; background: #eee; }
+    .msg { grid-column: 1 / -1; background: #fff; padding: 16px; border-radius: 10px; text-align: center; }
+    .err { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
   </style>
 </head>
 <body>
   <div id="cats" class="cats"></div>
-  <div id="grid" class="grid"></div>
+  <div id="grid" class="grid"><div class="msg">خەریکی بارکردنی کاڵاکانە...</div></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -37,12 +39,34 @@
     let allProducts = [];
     let selectedCat = "هەموو";
 
-    async function init() {
-      const catSnap = await getDocs(collection(db, "categories"));
-      const cats = ["هەموو"];
-      catSnap.forEach(d => cats.push(d.data().name));
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
 
+    function showError(text) {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = `<div class="msg err">${esc(text)}</div>`;
+    }
+
+    async function init() {
       const catsEl = document.getElementById("cats");
+      const cats = ["هەموو"];
+
+      try {
+        const catSnap = await getDocs(collection(db, "categories"));
+        catSnap.forEach(d => {
+          const name = d.data()?.name;
+          if (name && !cats.includes(name)) cats.push(name);
+        });
+      } catch (err) {
+        console.error("Categories error:", err);
+        showError("هەڵە لە هێنانی پۆلێنەکان لە Firestore (پشکنینی Rules بکە).");
+        return;
+      }
+
+      catsEl.innerHTML = "";
       cats.forEach(c => {
         const btn = document.createElement("button");
         btn.textContent = c;
@@ -56,9 +80,14 @@
         catsEl.appendChild(btn);
       });
 
-      const prodSnap = await getDocs(collection(db, "products"));
-      allProducts = prodSnap.docs.map(d => d.data());
-      render();
+      try {
+        const prodSnap = await getDocs(collection(db, "products"));
+        allProducts = prodSnap.docs.map(d => d.data());
+        render();
+      } catch (err) {
+        console.error("Products error:", err);
+        showError("هەڵە لە هێنانی کاڵاکان لە Firestore (پشکنینی Rules بکە).");
+      }
     }
 
     function render() {
@@ -67,12 +96,17 @@
         ? allProducts
         : allProducts.filter(p => p.category === selectedCat);
 
+      if (!list.length) {
+        grid.innerHTML = `<div class="msg">هیچ کاڵایەک لەم پۆلێنەدا نییە.</div>`;
+        return;
+      }
+
       grid.innerHTML = list.map(p => `
         <div class="card">
-          ${p.image ? `<img src="${p.image}" alt="${p.name || ""}" />` : ""}
-          <h4>${p.name || ""}</h4>
-          <div>${p.category || ""}</div>
-          <b>${p.price ?? ""}</b>
+          ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" />` : ""}
+          <h4>${esc(p.name)}</h4>
+          <div>${esc(p.category)}</div>
+          <b>${esc(p.price ?? "")}</b>
         </div>
       `).join("");
     }
