@@ -5,159 +5,69 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#078b50">
+<meta name="description" content="KALA - کڕین و فرۆشتنی کاڵاکان لە عێراق">
+<link rel="manifest" href="/Kala-store/manifest.json">
 <title>KALA | کڕین و فرۆشتن</title>
 
 <style>
 :root{
- --green:#078b50;
- --dark:#075c38;
- --light:#eaf8f0;
- --bg:#f5f8f6;
- --white:#fff;
- --text:#202b25;
- --muted:#78857d;
+ --green:#078b50;--dark:#075c38;--light:#eaf8f0;
+ --bg:#f5f8f6;--white:#fff;--text:#202b25;--muted:#78857d;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Tahoma,Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
 button,input,textarea{font-family:inherit}
 button{cursor:pointer}
-header{
- background:white;padding:13px 5%;
- display:flex;align-items:center;justify-content:space-between;
- position:sticky;top:0;z-index:10;
- box-shadow:0 3px 15px #0000000b;
-}
+header{background:white;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #0000000b}
 .logo{font-size:30px;font-weight:1000;color:var(--green)}
 .logo span{color:#202b25}
-.cart-btn{
- border:0;background:var(--green);color:white;
- padding:11px 17px;border-radius:13px;font-weight:bold;
-}
-.hero{
- margin:18px 12px;padding:28px 22px;
- border-radius:23px;color:white;
- background:linear-gradient(125deg,#064d31,#078b50,#19ae70);
- position:relative;overflow:hidden;
-}
-.hero:after{
- content:"KALA";position:absolute;left:8px;bottom:-24px;
- font-size:75px;font-weight:1000;color:#ffffff12;
-}
+.cart-btn{border:0;background:var(--green);color:white;padding:11px 17px;border-radius:13px;font-weight:bold}
+.hero{margin:18px 12px;padding:28px 22px;border-radius:23px;color:white;background:linear-gradient(125deg,#064d31,#078b50,#19ae70);position:relative;overflow:hidden}
+.hero:after{content:"KALA";position:absolute;left:8px;bottom:-24px;font-size:75px;font-weight:1000;color:#ffffff12}
 .hero h1{font-size:25px;margin:0 0 12px}
 .hero p{line-height:1.9;margin:0;font-size:14px}
-.hero small{
- display:inline-block;margin-top:17px;
- background:#ffffff20;padding:8px 13px;border-radius:20px;
-}
+.hero small{display:inline-block;margin-top:17px;background:#ffffff20;padding:8px 13px;border-radius:20px}
 .container{max-width:1100px;margin:auto;padding:12px}
 .search-wrap{position:relative;margin:12px 0}
-.search{
- width:100%;padding:15px 45px 15px 15px;
- border:1px solid #e4eae6;border-radius:15px;
- font-size:15px;background:white;outline:none;
-}
+.search{width:100%;padding:15px 45px 15px 15px;border:1px solid #e4eae6;border-radius:15px;font-size:15px;background:white;outline:none}
 .search:focus{border-color:var(--green)}
-.search-icon{
- position:absolute;right:16px;top:13px;font-size:19px;
-}
-.categories{
- display:flex;gap:9px;overflow-x:auto;
- padding:8px 0 16px;scrollbar-width:none;
-}
+.search-icon{position:absolute;right:16px;top:13px;font-size:19px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:8px 0 16px;scrollbar-width:none}
 .categories::-webkit-scrollbar{display:none}
-.cat{
- white-space:nowrap;border:1px solid #e0e8e2;
- background:white;padding:10px 17px;border-radius:25px;
- color:var(--text);
-}
+.cat{white-space:nowrap;border:1px solid #e0e8e2;background:white;padding:10px 17px;border-radius:25px;color:var(--text)}
 .cat.active{background:var(--green);color:white;border-color:var(--green)}
-.section-head{
- display:flex;align-items:center;justify-content:space-between;
- margin:13px 0;
-}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:13px 0}
 .section-title{font-size:20px;margin:0}
 .section-head small{color:var(--muted)}
-.grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;
-}
-.product{
- background:white;border-radius:17px;overflow:hidden;
- border:1px solid #edf1ee;
- box-shadow:0 4px 14px #00000008;
- transition:.2s;
-}
-.product img{
- width:100%;height:145px;object-fit:cover;
- background:#edf2ee;display:block;
-}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:white;border-radius:17px;overflow:hidden;border:1px solid #edf1ee;box-shadow:0 4px 14px #00000008}
+.product img{width:100%;height:145px;object-fit:cover;background:#edf2ee;display:block}
 .product-info{padding:12px}
 .product h3{font-size:14px;margin:2px 0 10px;min-height:20px}
 .price{color:var(--green);font-weight:bold;margin-bottom:12px;font-size:15px}
-.add{
- width:100%;border:0;background:var(--light);
- color:var(--dark);padding:11px 5px;border-radius:11px;
- font-weight:bold;
-}
+.add{width:100%;border:0;background:var(--light);color:var(--dark);padding:11px 5px;border-radius:11px;font-weight:bold}
 .add:active{background:var(--green);color:white}
-.empty{
- text-align:center;padding:35px 12px;color:var(--muted);
- grid-column:1/-1;background:white;border-radius:15px;
-}
+.empty{text-align:center;padding:35px 12px;color:var(--muted);grid-column:1/-1;background:white;border-radius:15px}
 footer{text-align:center;padding:25px;color:#8b968f;font-size:13px}
-
-/* Modals */
-.overlay{
- display:none;position:fixed;inset:0;background:#0009;
- z-index:30;align-items:center;justify-content:center;padding:12px;
-}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:12px}
 .overlay.show{display:flex}
-.panel{
- background:white;width:100%;max-width:480px;
- max-height:90vh;overflow:auto;border-radius:21px;padding:19px;
-}
-.panel-head{
- display:flex;justify-content:space-between;align-items:center;
- border-bottom:1px solid #edf0ed;padding-bottom:10px;
-}
+.panel{background:white;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:21px;padding:19px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0ed;padding-bottom:10px}
 .panel-head h2{font-size:19px}
-.close{
- border:0;background:#f0f3f1;border-radius:50%;
- width:36px;height:36px;font-size:22px;
-}
-.cart-item{
- display:flex;align-items:center;gap:10px;
- padding:13px 0;border-bottom:1px solid #eee;
-}
-.cart-item img{
- width:65px;height:65px;object-fit:cover;border-radius:11px;
-}
+.close{border:0;background:#f0f3f1;border-radius:50%;width:36px;height:36px;font-size:22px}
+.cart-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eee}
+.cart-item img{width:65px;height:65px;object-fit:cover;border-radius:11px}
 .cart-item-info{flex:1;min-width:0}
 .cart-item-info strong{font-size:14px}
 .qty{display:flex;align-items:center;gap:11px;margin-top:8px}
-.qty button{
- border:0;background:var(--light);color:var(--dark);
- padding:5px 12px;border-radius:8px;font-size:17px;
-}
-.total{
- display:flex;justify-content:space-between;
- padding:16px 0;font-weight:bold;font-size:17px;
-}
+.qty button{border:0;background:var(--light);color:var(--dark);padding:5px 12px;border-radius:8px;font-size:17px}
+.total{display:flex;justify-content:space-between;padding:16px 0;font-weight:bold;font-size:17px}
 .field{margin:13px 0}
 .field label{display:block;margin-bottom:7px;font-weight:bold;font-size:14px}
-.field input,.field textarea{
- width:100%;padding:13px;border:1px solid #dfe6e1;
- border-radius:11px;font-size:15px;outline:none;
-}
+.field input,.field textarea{width:100%;padding:13px;border:1px solid #dfe6e1;border-radius:11px;font-size:15px;outline:none}
 .field input:focus,.field textarea:focus{border-color:var(--green)}
 .field textarea{height:85px;resize:vertical}
-.checkout{
- width:100%;padding:14px;border:0;border-radius:12px;
- background:var(--green);color:white;font-size:16px;font-weight:bold;
-}
+.checkout{width:100%;padding:14px;border:0;border-radius:12px;background:var(--green);color:white;font-size:16px;font-weight:bold}
 .checkout:disabled{opacity:.6;cursor:not-allowed}
 .message{text-align:center;padding:12px;color:var(--green);line-height:1.8}
 @media(min-width:650px){
@@ -165,56 +75,41 @@ footer{text-align:center;padding:25px;color:#8b968f;font-size:13px}
  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .product img{height:190px}
 }
-@media(min-width:950px){
- .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
+@media(min-width:950px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 
 <body>
-
 <header>
  <div class="logo">KALA<span>.</span></div>
- <button class="cart-btn" id="openCart">
-  🛒 سەبەتە <span id="cartCount">0</span>
- </button>
+ <button class="cart-btn" id="openCart">🛒 سەبەتە <span id="cartCount">0</span></button>
 </header>
 
 <section class="hero">
  <h1>بەخێربێیت بۆ KALA 🌿</h1>
- <p>هەموو ئەو کاڵایانەی پێویستتە لە یەک شوێن.
- کاڵاکەت هەڵبژێرە و بە ئاسانی داواکارییەکەت بنێرە.</p>
+ <p>هەموو ئەو کاڵایانەی پێویستتە لە یەک شوێن. کاڵاکەت هەڵبژێرە و بە ئاسانی داواکارییەکەت بنێرە.</p>
  <small>🛍️ کڕینێکی ئاسان و خێرا</small>
 </section>
 
 <main class="container">
-
  <div class="search-wrap">
   <span class="search-icon">🔍</span>
   <input class="search" id="search" placeholder="گەڕان بە ناوی کاڵا...">
  </div>
-
  <div class="categories" id="cats">
   <button class="cat active" data-cat="all">هەموو</button>
  </div>
-
  <div class="section-head">
   <h2 class="section-title">کاڵاکان</h2>
   <small id="productCount"></small>
  </div>
-
  <div class="grid" id="grid">
   <div class="empty">چاوەڕێی بارکردنی کاڵاکان...</div>
  </div>
-
 </main>
 
-<footer>
- KALA © 2026<br>
- هەموو مافەکان پارێزراون
-</footer>
+<footer>KALA © 2026<br>هەموو مافەکان پارێزراون</footer>
 
-<!-- Cart -->
 <div class="overlay" id="cartModal">
  <div class="panel">
   <div class="panel-head">
@@ -222,62 +117,31 @@ footer{text-align:center;padding:25px;color:#8b968f;font-size:13px}
    <button class="close" id="closeCart">×</button>
   </div>
   <div id="cartItems"></div>
-  <div class="total">
-   <span>کۆی گشتی:</span>
-   <span id="cartTotal">0 د.ع</span>
-  </div>
+  <div class="total"><span>کۆی گشتی:</span><span id="cartTotal">0 د.ع</span></div>
   <button class="checkout" id="goCheckout">تەواوکردنی داواکاری</button>
  </div>
 </div>
 
-<!-- Checkout -->
 <div class="overlay" id="checkoutModal">
  <div class="panel">
   <div class="panel-head">
    <h2>تۆمارکردنی داواکاری</h2>
    <button class="close" id="closeCheckout">×</button>
   </div>
-
   <form id="orderForm">
-   <div class="field">
-    <label>ناوی تەواو</label>
-    <input id="customerName" required maxlength="80"
-     placeholder="ناوی خۆت بنووسە">
-   </div>
-
-   <div class="field">
-    <label>ژمارەی مۆبایل</label>
-    <input id="customerPhone" type="tel" required maxlength="20"
-     placeholder="07xxxxxxxxx">
-   </div>
-
-   <div class="field">
-    <label>ناونیشانی گەیاندن</label>
-    <textarea id="customerAddress" required maxlength="500"
-     placeholder="پارێزگا، شار، گەڕەک و ناونیشان"></textarea>
-   </div>
-
-   <div class="total">
-    <span>کۆی داواکاری:</span>
-    <span id="checkoutTotal">0 د.ع</span>
-   </div>
-
-   <button class="checkout" id="submitOrder" type="submit">
-    ناردنی داواکاری
-   </button>
+   <div class="field"><label>ناوی تەواو</label><input id="customerName" required maxlength="80" placeholder="ناوی خۆت بنووسە"></div>
+   <div class="field"><label>ژمارەی مۆبایل</label><input id="customerPhone" type="tel" required maxlength="20" placeholder="07xxxxxxxxx"></div>
+   <div class="field"><label>ناونیشانی گەیاندن</label><textarea id="customerAddress" required maxlength="500" placeholder="پارێزگا، شار، گەڕەک و ناونیشان"></textarea></div>
+   <div class="total"><span>کۆی داواکاری:</span><span id="checkoutTotal">0 د.ع</span></div>
+   <button class="checkout" id="submitOrder" type="submit">ناردنی داواکاری</button>
    <div class="message" id="orderMessage"></div>
   </form>
  </div>
 </div>
 
 <script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
- getFirestore, collection, getDocs, addDoc, serverTimestamp
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
@@ -291,257 +155,139 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
-let products = [];
-let categories = [];
-let cart = [];
-let selectedCategory = "all";
-
-const $ = id => document.getElementById(id);
-
-const money = n =>
- Math.round(n).toLocaleString("en-US") + " د.ع";
-
+let products=[],categories=[],cart=[],selectedCategory="all";
+const $=id=>document.getElementById(id);
+const money=n=>Math.round(n).toLocaleString("en-US")+" د.ع";
 function priceNumber(value){
- const n = Number(String(value ?? 0).replace(/[^\d.]/g,""));
- return Number.isFinite(n) ? n : 0;
+ const n=Number(String(value??0).replace(/[^\d.]/g,""));
+ return Number.isFinite(n)?n:0;
 }
-
 function safeText(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function safeImage(value){
- const url = String(value || "");
- return /^https?:\/\/[^ ]+$/i.test(url) ? url : "";
+ const url=String(value||"");
+ return /^https?:\/\/[^ ]+$/i.test(url)?url:"";
 }
-
 async function loadData(){
  try{
-  const [catSnap,productSnap] = await Promise.all([
+  const [catSnap,productSnap]=await Promise.all([
    getDocs(collection(db,"categories")),
    getDocs(collection(db,"products"))
   ]);
-
-  categories = catSnap.docs.map(d=>({id:d.id,...d.data()}));
-  products = productSnap.docs.map(d=>({id:d.id,...d.data()}));
-
-  renderCategories();
-  renderProducts();
-
+  categories=catSnap.docs.map(d=>({id:d.id,...d.data()}));
+  products=productSnap.docs.map(d=>({id:d.id,...d.data()}));
+  renderCategories();renderProducts();
  }catch(error){
   console.error(error);
-  $("grid").innerHTML =
-   '<div class="empty">هەڵە لە بارکردنی کاڵاکان. Firebase و Rules بپشکنە.</div>';
+  $("grid").innerHTML='<div class="empty">هەڵە لە بارکردنی کاڵاکان. Firebase و Rules بپشکنە.</div>';
  }
 }
-
 function renderCategories(){
- const box = $("cats");
- box.innerHTML = '<button class="cat active" data-cat="all">هەموو</button>';
-
+ const box=$("cats");
+ box.innerHTML='<button class="cat active" data-cat="all">هەموو</button>';
  categories.forEach(cat=>{
-  const btn = document.createElement("button");
-  btn.className = "cat";
-  btn.textContent = cat.name || "بێ ناو";
-  btn.dataset.cat = cat.name || "";
+  const btn=document.createElement("button");
+  btn.className="cat";btn.textContent=cat.name||"بێ ناو";btn.dataset.cat=cat.name||"";
   box.appendChild(btn);
  });
-
  box.querySelectorAll(".cat").forEach(btn=>{
   btn.addEventListener("click",()=>{
-   selectedCategory = btn.dataset.cat;
+   selectedCategory=btn.dataset.cat;
    box.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
-   btn.classList.add("active");
-   renderProducts();
+   btn.classList.add("active");renderProducts();
   });
  });
 }
-
 function renderProducts(){
- const term = $("search").value.trim().toLowerCase();
-
- const filtered = products.filter(p=>{
-  const categoryOK =
-   selectedCategory === "all" || p.category === selectedCategory;
-  const searchOK =
-   String(p.name || "").toLowerCase().includes(term);
-  return categoryOK && searchOK && p.inStock !== false;
+ const term=$("search").value.trim().toLowerCase();
+ const filtered=products.filter(p=>{
+  const categoryOK=selectedCategory==="all"||p.category===selectedCategory;
+  const searchOK=String(p.name||"").toLowerCase().includes(term);
+  return categoryOK&&searchOK&&p.inStock!==false;
  });
-
- $("productCount").textContent = filtered.length + " کاڵا";
-
- if(!filtered.length){
-  $("grid").innerHTML =
-   '<div class="empty">هیچ کاڵایەک نەدۆزرایەوە.</div>';
-  return;
- }
-
- $("grid").innerHTML = filtered.map(p=>`
+ $("productCount").textContent=filtered.length+" کاڵا";
+ if(!filtered.length){$("grid").innerHTML='<div class="empty">هیچ کاڵایەک نەدۆزرایەوە.</div>';return;}
+ $("grid").innerHTML=filtered.map(p=>`
   <article class="product">
-   <img src="${safeText(safeImage(p.image))}"
-    alt="${safeText(p.name)}" loading="lazy"
-    onerror="this.src='https://placehold.co/400x300?text=KALA'">
-   <div class="product-info">
-    <h3>${safeText(p.name)}</h3>
-    <div class="price">${money(priceNumber(p.price))}</div>
-    <button class="add" data-id="${safeText(p.id)}">
-     ＋ زیادکردن بۆ سەبەتە
-    </button>
-   </div>
-  </article>
- `).join("");
-
- $("grid").querySelectorAll(".add").forEach(btn=>{
-  btn.addEventListener("click",()=>addToCart(btn.dataset.id));
- });
+   <img src="${safeText(safeImage(p.image))}" alt="${safeText(p.name)}" loading="lazy" onerror="this.src='https://placehold.co/400x300?text=KALA'">
+   <div class="product-info"><h3>${safeText(p.name)}</h3>
+   <div class="price">${money(priceNumber(p.price))}</div>
+   <button class="add" data-id="${safeText(p.id)}">＋ زیادکردن بۆ سەبەتە</button></div>
+  </article>`).join("");
+ $("grid").querySelectorAll(".add").forEach(btn=>btn.addEventListener("click",()=>addToCart(btn.dataset.id)));
 }
-
 $("search").addEventListener("input",renderProducts);
-
 function addToCart(id){
- const product = products.find(p=>p.id===id);
- if(!product) return;
-
- const found = cart.find(p=>p.id===id);
- if(found) found.qty++;
- else cart.push({...product,qty:1});
-
+ const product=products.find(p=>p.id===id);if(!product)return;
+ const found=cart.find(p=>p.id===id);
+ if(found)found.qty++;else cart.push({...product,qty:1});
  updateCart();
 }
-
 function updateCart(){
- $("cartCount").textContent =
-  cart.reduce((sum,p)=>sum+p.qty,0);
-
- if(!cart.length){
-  $("cartItems").innerHTML =
-   '<div class="empty">سەبەتەکەت بەتاڵە.</div>';
- }else{
-  $("cartItems").innerHTML = cart.map(p=>`
-   <div class="cart-item">
-    <img src="${safeText(safeImage(p.image))}" alt="">
-    <div class="cart-item-info">
-     <strong>${safeText(p.name)}</strong>
-     <div>${money(priceNumber(p.price))}</div>
-     <div class="qty">
-      <button data-id="${safeText(p.id)}" data-change="-1">−</button>
-      <span>${p.qty}</span>
-      <button data-id="${safeText(p.id)}" data-change="1">+</button>
-     </div>
+ $("cartCount").textContent=cart.reduce((sum,p)=>sum+p.qty,0);
+ if(!cart.length){$("cartItems").innerHTML='<div class="empty">سەبەتەکەت بەتاڵە.</div>';}
+ else{
+  $("cartItems").innerHTML=cart.map(p=>`
+   <div class="cart-item"><img src="${safeText(safeImage(p.image))}" alt="">
+    <div class="cart-item-info"><strong>${safeText(p.name)}</strong><div>${money(priceNumber(p.price))}</div>
+     <div class="qty"><button data-id="${safeText(p.id)}" data-change="-1">−</button><span>${p.qty}</span><button data-id="${safeText(p.id)}" data-change="1">+</button></div>
     </div>
-   </div>
-  `).join("");
-
-  $("cartItems").querySelectorAll("[data-change]").forEach(btn=>{
-   btn.addEventListener("click",()=>{
-    changeQty(btn.dataset.id,Number(btn.dataset.change));
-   });
-  });
+   </div>`).join("");
+  $("cartItems").querySelectorAll("[data-change]").forEach(btn=>btn.addEventListener("click",()=>changeQty(btn.dataset.id,Number(btn.dataset.change))));
  }
-
- const total = cart.reduce(
-  (sum,p)=>sum+priceNumber(p.price)*p.qty,0
- );
-
- $("cartTotal").textContent = money(total);
- $("checkoutTotal").textContent = money(total);
+ const total=cart.reduce((sum,p)=>sum+priceNumber(p.price)*p.qty,0);
+ $("cartTotal").textContent=money(total);$("checkoutTotal").textContent=money(total);
 }
-
 function changeQty(id,change){
- const item = cart.find(p=>p.id===id);
- if(!item) return;
- item.qty += change;
- if(item.qty<=0) cart = cart.filter(p=>p.id!==id);
+ const item=cart.find(p=>p.id===id);if(!item)return;
+ item.qty+=change;if(item.qty<=0)cart=cart.filter(p=>p.id!==id);
  updateCart();
 }
-
-function openCart(){
- updateCart();
- $("cartModal").classList.add("show");
-}
-function closeCart(){
- $("cartModal").classList.remove("show");
-}
-function closeCheckout(){
- $("checkoutModal").classList.remove("show");
-}
-
+function openCart(){updateCart();$("cartModal").classList.add("show");}
+function closeCart(){$("cartModal").classList.remove("show");}
+function closeCheckout(){$("checkoutModal").classList.remove("show");}
 $("openCart").addEventListener("click",openCart);
 $("closeCart").addEventListener("click",closeCart);
 $("closeCheckout").addEventListener("click",closeCheckout);
-
 $("goCheckout").addEventListener("click",()=>{
- if(!cart.length){
-  alert("سەبەتەکە بەتاڵە.");
-  return;
- }
- closeCart();
- updateCart();
- $("orderMessage").textContent = "";
+ if(!cart.length){alert("سەبەتەکە بەتاڵە.");return;}
+ closeCart();updateCart();$("orderMessage").textContent="";
  $("checkoutModal").classList.add("show");
 });
-
 $("orderForm").addEventListener("submit",async e=>{
- e.preventDefault();
-
- if(!cart.length){
-  alert("سەبەتەکە بەتاڵە.");
-  return;
- }
-
- const button = $("submitOrder");
- const message = $("orderMessage");
-
- button.disabled = true;
- button.textContent = "تکایە چاوەڕێ بکە...";
- message.textContent = "";
-
- const total = cart.reduce(
-  (sum,p)=>sum+priceNumber(p.price)*p.qty,0
- );
-
- const order = {
+ e.preventDefault();if(!cart.length){alert("سەبەتەکە بەتاڵە.");return;}
+ const button=$("submitOrder"),message=$("orderMessage");
+ button.disabled=true;button.textContent="تکایە چاوەڕێ بکە...";message.textContent="";
+ const total=cart.reduce((sum,p)=>sum+priceNumber(p.price)*p.qty,0);
+ const order={
   customerName:$("customerName").value.trim(),
   phone:$("customerPhone").value.trim(),
   address:$("customerAddress").value.trim(),
-  items:cart.map(p=>({
-   productId:p.id,
-   name:String(p.name || ""),
-   price:priceNumber(p.price),
-   quantity:p.qty
-  })),
-  total:total,
-  status:"pending",
-  createdAt:serverTimestamp()
+  items:cart.map(p=>({productId:p.id,name:String(p.name||""),price:priceNumber(p.price),quantity:p.qty})),
+  total,status:"pending",createdAt:serverTimestamp()
  };
-
  try{
   await addDoc(collection(db,"orders"),order);
-
-  cart = [];
-  updateCart();
-  $("orderForm").reset();
-
-  message.textContent =
-   "داواکارییەکەت بە سەرکەوتوویی تۆمارکرا ✓";
-
-  button.textContent = "داواکاری نێردرا ✓";
-
+  cart=[];updateCart();$("orderForm").reset();
+  message.textContent="داواکارییەکەت بە سەرکەوتوویی تۆمارکرا ✓";
+  button.textContent="داواکاری نێردرا ✓";
  }catch(error){
   console.error(error);
-  message.textContent =
-   "ناردنی داواکاری سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەوە.";
-  button.textContent = "دووبارە هەوڵ بدەوە";
- }finally{
-  button.disabled = false;
- }
+  message.textContent="ناردنی داواکاری سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەوە.";
+  button.textContent="دووبارە هەوڵ بدەوە";
+ }finally{button.disabled=false;}
 });
-
 loadData();
 </script>
 
+<script>
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("/Kala-store/service-worker.js")
+   .catch(error=>console.error("Service Worker:",error));
+ });
+}
+</script>
 </body>
 </html>
