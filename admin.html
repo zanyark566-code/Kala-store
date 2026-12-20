@@ -12,6 +12,7 @@
     .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
     .danger { background: #c62828; width: auto; padding: 6px 12px; }
     .hidden { display: none; }
+    .msg { color: #c62828; font-size: 14px; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -22,7 +23,7 @@
     <input id="email" type="email" placeholder="ئیمەیڵی ئەدمین" />
     <input id="password" type="password" placeholder="وشەی نهێنی" />
     <button id="loginBtn">چوونەژوورەوە</button>
-    <p id="authMsg"></p>
+    <p id="authMsg" class="msg"></p>
   </div>
 
   <div id="panel" class="hidden">
@@ -30,6 +31,7 @@
       <h3>زیادکردنی Category</h3>
       <input id="catName" placeholder="ناوی پۆلێن (بۆ نموونە: ئەلیکترۆنیات)" />
       <button id="addCatBtn">زیادکردنی پۆلێن</button>
+      <p id="catMsg" class="msg"></p>
     </div>
 
     <div class="card">
@@ -40,6 +42,7 @@
       <input id="prodImg" placeholder="لینکی وێنەی کاڵا (URL)" />
       <label><input id="prodStock" type="checkbox" checked /> بەردەستە (In Stock)</label>
       <button id="addProdBtn">پاشەکەوتکردنی کاڵا</button>
+      <p id="prodMsg" class="msg"></p>
     </div>
 
     <div class="card">
@@ -68,15 +71,18 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const ADMIN_UID = "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
+    const ADMIN_UID = "f67h5ytscVhEpxFhbswHT2Whfvu1";
 
     const loginBox = document.getElementById("loginBox");
     const panel = document.getElementById("panel");
     const authMsg = document.getElementById("authMsg");
+    const catMsg = document.getElementById("catMsg");
+    const prodMsg = document.getElementById("prodMsg");
     const prodCat = document.getElementById("prodCat");
     const prodList = document.getElementById("prodList");
 
     document.getElementById("loginBtn").onclick = async () => {
+      authMsg.textContent = "";
       try {
         await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
       } catch (e) {
@@ -90,6 +96,7 @@
       if (user && user.uid === ADMIN_UID) {
         loginBox.classList.add("hidden");
         panel.classList.remove("hidden");
+        authMsg.textContent = "";
         await loadCategories();
         await loadProducts();
       } else {
@@ -111,23 +118,39 @@
     }
 
     document.getElementById("addCatBtn").onclick = async () => {
+      catMsg.textContent = "";
       const name = catName.value.trim();
-      if (!name) return;
-      await addDoc(collection(db, "categories"), { name });
-      catName.value = "";
-      await loadCategories();
+      if (!name) {
+        catMsg.textContent = "تکایە ناوی پۆلێن بنووسە.";
+        return;
+      }
+      try {
+        await addDoc(collection(db, "categories"), { name });
+        catName.value = "";
+        await loadCategories();
+      } catch (e) {
+        catMsg.textContent = "هەڵە لە زیادکردنی پۆلێن: " + e.message;
+      }
     };
 
     document.getElementById("addProdBtn").onclick = async () => {
+      prodMsg.textContent = "";
       const name = prodName.value.trim();
       const price = Number(prodPrice.value);
       const category = prodCat.value;
       const image = prodImg.value.trim();
       const inStock = prodStock.checked;
-      if (!name || !category) return;
-      await addDoc(collection(db, "products"), { name, price, category, image, inStock });
-      prodName.value = prodPrice.value = prodImg.value = "";
-      await loadProducts();
+      if (!name || !category) {
+        prodMsg.textContent = "ناوی کاڵا و پۆلێن پێویستن.";
+        return;
+      }
+      try {
+        await addDoc(collection(db, "products"), { name, price, category, image, inStock });
+        prodName.value = prodPrice.value = prodImg.value = "";
+        await loadProducts();
+      } catch (e) {
+        prodMsg.textContent = "هەڵە لە پاشەکەوتکردنی کاڵا: " + e.message;
+      }
     };
 
     async function loadProducts() {
@@ -141,7 +164,14 @@
         const del = document.createElement("button");
         del.textContent = "سڕینەوە";
         del.className = "danger";
-        del.onclick = async () => { await deleteDoc(doc(db, "products", d.id)); await loadProducts(); };
+        del.onclick = async () => {
+          try {
+            await deleteDoc(doc(db, "products", d.id));
+            await loadProducts();
+          } catch (e) {
+            prodMsg.textContent = "هەڵە لە سڕینەوە: " + e.message;
+          }
+        };
         div.appendChild(del);
         prodList.appendChild(div);
       });
