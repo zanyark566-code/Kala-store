@@ -1,182 +1,514 @@
+
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KALA Admin</title>
-  <style>
-    body { font-family: sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; background: #f6f7f9; }
-    .card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
-    input, select, button { padding: 10px; margin: 6px 0; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; }
-    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
-    .danger { background: #c62828; width: auto; padding: 6px 12px; }
-    .hidden { display: none; }
-    .msg { color: #c62828; font-size: 14px; margin-top: 6px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KALA Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f3f7f4;color:#20352a;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ background:#087d49;color:white;padding:20px;
+ display:flex;justify-content:space-between;align-items:center;
+}
+header h2{margin:0;font-size:23px}
+button, input, select{
+ font-family:inherit;font-size:14px;
+}
+button{
+ border:0;border-radius:10px;padding:11px 15px;
+ background:#078b50;color:white;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.logout{background:#c62828}
+.container{max-width:950px;margin:22px auto;padding:0 14px}
+.card{
+ background:white;padding:18px;border-radius:16px;
+ margin-bottom:17px;box-shadow:0 3px 15px #00000009;
+}
+h3{margin-top:0;color:#087d49}
+input,select{
+ width:100%;padding:13px;margin:7px 0 12px;
+ border:1px solid #dce5df;border-radius:10px;
+ background:white;outline:none;
+}
+input:focus,select:focus{border-color:#078b50}
+label{font-size:14px;font-weight:bold}
+.hidden{display:none!important}
+.msg{font-size:13px;color:#c62828;line-height:1.7}
+.success{color:#078b50}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:15px}
+.tab{background:#e2eee7;color:#087d49;white-space:nowrap}
+.tab.active{background:#087d49;color:white}
+.section{display:none}
+.section.active{display:block}
+.item{
+ border:1px solid #e6ece8;border-radius:12px;
+ padding:12px;margin:10px 0;background:#fff;
+}
+.item-top{display:flex;gap:12px;align-items:center}
+.item img{width:65px;height:65px;object-fit:cover;border-radius:9px}
+.item-info{flex:1;min-width:0}
+.item-info strong{display:block;overflow-wrap:anywhere}
+.item-info small{display:block;color:#718078;margin-top:6px}
+.actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.actions button{padding:8px 12px}
+.edit{background:#2477bd}
+.delete{background:#c62828}
+.order-status{margin-top:10px}
+.empty{text-align:center;padding:22px;color:#77847c}
+#loginBox{max-width:420px;margin:65px auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{
+ background:#eaf6ee;padding:14px;border-radius:12px;text-align:center;
+}
+.stat b{display:block;font-size:22px;color:#078b50;margin-top:5px}
+@media(max-width:500px){
+ header h2{font-size:19px}
+ .stats{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
+
 <body>
-  <h2>بەڕێوەبردنی KALA Admin</h2>
 
-  <div id="loginBox" class="card">
-    <h3>چوونەژوورەوەی ئەدمین</h3>
-    <input id="email" type="email" placeholder="ئیمەیڵی ئەدمین" />
-    <input id="password" type="password" placeholder="وشەی نهێنی" />
-    <button id="loginBtn">چوونەژوورەوە</button>
-    <p id="authMsg" class="msg"></p>
+<header>
+ <h2>KALA Admin</h2>
+ <button id="logoutBtn" class="logout hidden">چوونەدەرەوە</button>
+</header>
+
+<div class="container">
+
+ <div id="loginBox" class="card">
+  <h3>چوونەژوورەوەی ئەدمین</h3>
+  <label>ئیمەیڵ</label>
+  <input id="email" type="email" placeholder="ئیمەیڵی ئەدمین">
+  <label>وشەی نهێنی</label>
+  <input id="password" type="password" placeholder="وشەی نهێنی">
+  <button id="loginBtn" style="width:100%">چوونەژوورەوە</button>
+  <p id="authMsg" class="msg"></p>
+ </div>
+
+ <div id="panel" class="hidden">
+
+  <div class="stats">
+   <div class="stat">کۆی کاڵاکان<b id="productCount">0</b></div>
+   <div class="stat">کۆی پۆلەکان<b id="categoryCount">0</b></div>
+   <div class="stat">کۆی داواکاری<b id="orderCount">0</b></div>
   </div>
 
-  <div id="panel" class="hidden">
-    <div class="card">
-      <h3>زیادکردنی Category</h3>
-      <input id="catName" placeholder="ناوی پۆلێن (بۆ نموونە: ئەلیکترۆنیات)" />
-      <button id="addCatBtn">زیادکردنی پۆلێن</button>
-      <p id="catMsg" class="msg"></p>
-    </div>
-
-    <div class="card">
-      <h3>زیادکردنی کاڵای نوێ</h3>
-      <input id="prodName" placeholder="ناوی کاڵا" />
-      <input id="prodPrice" type="number" step="any" placeholder="نرخ" />
-      <select id="prodCat"></select>
-      <input id="prodImg" placeholder="لینکی وێنەی کاڵا (URL)" />
-      <label><input id="prodStock" type="checkbox" checked /> بەردەستە (In Stock)</label>
-      <button id="addProdBtn">پاشەکەوتکردنی کاڵا</button>
-      <p id="prodMsg" class="msg"></p>
-    </div>
-
-    <div class="card">
-      <h3>لیستی کاڵاکان</h3>
-      <div id="prodList"></div>
-    </div>
-
-    <button id="logoutBtn" class="danger">چوونە دەرەوە</button>
+  <div class="tabs" style="margin-top:18px">
+   <button class="tab active" data-tab="products">کاڵاکان</button>
+   <button class="tab" data-tab="categories">پۆلەکان</button>
+   <button class="tab" data-tab="orders">داواکارییەکان</button>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <!-- Products -->
+  <section id="products" class="section active">
+   <div class="card">
+    <h3 id="productFormTitle">➕ زیادکردنی کاڵای نوێ</h3>
+    <input id="prodName" placeholder="ناوی کاڵا">
+    <input id="prodPrice" type="number" min="0" step="any" placeholder="نرخ بە دیناری عێراقی">
+    <select id="prodCat">
+     <option value="">پۆلێک هەڵبژێرە</option>
+    </select>
+    <input id="prodImg" placeholder="لینکی وێنەی کاڵا (URL)">
+    <label>
+     <input id="prodStock" type="checkbox" checked style="width:auto">
+     کاڵا بەردەستە
+    </label>
+    <button id="saveProduct" style="width:100%">پاشەکەوتکردن</button>
+    <button id="cancelEdit" class="delete hidden" style="width:100%;margin-top:8px">پاشگەزبوونەوە لە دەستکاری</button>
+    <p id="prodMsg" class="msg"></p>
+   </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
-      authDomain: "kala-e-nwe.firebaseapp.com",
-      projectId: "kala-e-nwe",
-      storageBucket: "kala-e-nwe.firebasestorage.app",
-      messagingSenderId: "439271512704",
-      appId: "1:439271512704:web:e93a552f4ade3386fb6465",
-      measurementId: "G-63ZS9906W8"
-    };
+   <div class="card">
+    <h3>📦 لیستی کاڵاکان</h3>
+    <div id="prodList"><div class="empty">بارکردن...</div></div>
+   </div>
+  </section>
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    // لێرە UIDـی تەواوی هەژمارەکە لە Firebase Authentication دابنێ (بە fG7h5ytscVhEp...)
-    const ADMIN_UID = "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
+  <!-- Categories -->
+  <section id="categories" class="section">
+   <div class="card">
+    <h3>➕ زیادکردنی پۆلی نوێ</h3>
+    <input id="catName" placeholder="ناوی پۆل">
+    <button id="addCatBtn" style="width:100%">زیادکردنی پۆل</button>
+    <p id="catMsg" class="msg"></p>
+   </div>
+   <div class="card">
+    <h3>لیستی پۆلەکان</h3>
+    <div id="catList"></div>
+   </div>
+  </section>
 
-    const loginBox = document.getElementById("loginBox");
-    const panel = document.getElementById("panel");
-    const authMsg = document.getElementById("authMsg");
-    const catMsg = document.getElementById("catMsg");
-    const prodMsg = document.getElementById("prodMsg");
-    const prodCat = document.getElementById("prodCat");
-    const prodList = document.getElementById("prodList");
+  <!-- Orders -->
+  <section id="orders" class="section">
+   <div class="card">
+    <h3>🛍️ داواکارییەکانی کڕیاران</h3>
+    <button id="refreshOrders" style="width:100%">نوێکردنەوەی لیست</button>
+    <div id="orderList" style="margin-top:12px"></div>
+   </div>
+  </section>
 
-    document.getElementById("loginBtn").onclick = async () => {
-      authMsg.textContent = "";
-      try {
-        await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
-      } catch (e) {
-        authMsg.textContent = e.message;
-      }
-    };
+ </div>
+</div>
 
-    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+<script type="module">
+import {initializeApp}
+ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-    onAuthStateChanged(auth, async (user) => {
-      if (user && user.uid === ADMIN_UID) {
-        loginBox.classList.add("hidden");
-        panel.classList.remove("hidden");
-        authMsg.textContent = "";
-        await loadCategories();
-        await loadProducts();
-      } else {
-        panel.classList.add("hidden");
-        loginBox.classList.remove("hidden");
-        if (user) authMsg.textContent = "ئەم هەژمارە دەسەڵاتی ئەدمینی نییە.";
-      }
-    });
+import {
+ getAuth, signInWithEmailAndPassword, signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    async function loadCategories() {
-      const snap = await getDocs(collection(db, "categories"));
-      prodCat.innerHTML = "";
-      snap.forEach(d => {
-        const opt = document.createElement("option");
-        opt.value = d.data().name;
-        opt.textContent = d.data().name;
-        prodCat.appendChild(opt);
-      });
+import {
+ getFirestore, collection, addDoc, getDocs,
+ deleteDoc, doc, updateDoc, orderBy, query
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
+ authDomain: "kala-e-nwe.firebaseapp.com",
+ projectId: "kala-e-nwe",
+ storageBucket: "kala-e-nwe.firebasestorage.app",
+ messagingSenderId: "439271512704",
+ appId: "1:439271512704:web:e93a552f4ade3386fb6465",
+ measurementId: "G-63ZS9906W8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_UID = "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
+const $ = id => document.getElementById(id);
+
+let products = [];
+let categories = [];
+let editingId = null;
+
+function showMessage(id,text,success=false){
+ $(id).textContent = text;
+ $(id).className = success ? "msg success" : "msg";
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function money(value){
+ return Number(value || 0).toLocaleString("en-US")+" د.ع";
+}
+
+// Login
+$("loginBtn").onclick = async()=>{
+ showMessage("authMsg","");
+ $("loginBtn").disabled = true;
+ try{
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(e){
+  showMessage("authMsg","چوونەژوورەوە سەرکەوتوو نەبوو: "+e.message);
+ }finally{
+  $("loginBtn").disabled = false;
+ }
+};
+
+$("logoutBtn").onclick = ()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ if(user && user.uid===ADMIN_UID){
+  $("loginBox").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  await refreshAll();
+ }else{
+  $("panel").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+  if(user){
+   showMessage("authMsg","ئەم هەژمارە دەسەڵاتی ئەدمینی نییە.");
+   await signOut(auth);
+  }
+ }
+});
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  btn.classList.add("active");
+  $(btn.dataset.tab).classList.add("active");
+ };
+});
+
+async function refreshAll(){
+ try{
+  await Promise.all([
+   loadCategories(),loadProducts(),loadOrders()
+  ]);
+ }catch(e){
+  alert("هەڵە لە بارکردنی زانیاری: "+e.message);
+ }
+}
+
+// Categories
+async function loadCategories(){
+ const snap=await getDocs(collection(db,"categories"));
+ categories=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+ $("prodCat").innerHTML='<option value="">پۆلێک هەڵبژێرە</option>';
+ $("catList").innerHTML="";
+
+ categories.forEach(c=>{
+  const option=document.createElement("option");
+  option.value=c.name;
+  option.textContent=c.name;
+  $("prodCat").appendChild(option);
+
+  const div=document.createElement("div");
+  div.className="item";
+  div.innerHTML=`
+   <strong>${safe(c.name)}</strong>
+   <div class="actions">
+    <button class="delete">سڕینەوەی پۆل</button>
+   </div>`;
+  div.querySelector("button").onclick=()=>deleteCategory(c.id,c.name);
+  $("catList").appendChild(div);
+ });
+
+ if(!categories.length){
+  $("catList").innerHTML='<div class="empty">هێشتا هیچ پۆلێک نییە.</div>';
+ }
+ $("categoryCount").textContent=categories.length;
+}
+
+$("addCatBtn").onclick=async()=>{
+ const name=$("catName").value.trim();
+ if(!name){showMessage("catMsg","ناوی پۆل بنووسە.");return;}
+ if(categories.some(c=>c.name===name)){
+  showMessage("catMsg","ئەم پۆلە پێشتر هەیە.");return;
+ }
+ try{
+  await addDoc(collection(db,"categories"),{name});
+  $("catName").value="";
+  showMessage("catMsg","پۆلەکە زیادکرا.",true);
+  await loadCategories();
+ }catch(e){
+  showMessage("catMsg","هەڵە: "+e.message);
+ }
+};
+
+async function deleteCategory(id,name){
+ if(!confirm("دڵنیایت لە سڕینەوەی پۆلی "+name+"؟ کاڵاکانی ئەم پۆلە خۆکارانە ناسڕێنەوە."))return;
+ try{
+  await deleteDoc(doc(db,"categories",id));
+  await loadCategories();
+ }catch(e){
+  showMessage("catMsg","هەڵە لە سڕینەوە: "+e.message);
+ }
+}
+
+// Products
+async function loadProducts(){
+ const snap=await getDocs(collection(db,"products"));
+ products=snap.docs.map(d=>({id:d.id,...d.data()}));
+ renderProducts();
+ $("productCount").textContent=products.length;
+}
+
+function renderProducts(){
+ const box=$("prodList");
+ box.innerHTML="";
+
+ if(!products.length){
+  box.innerHTML='<div class="empty">هیچ کاڵایەک نییە.</div>';
+  return;
+ }
+
+ products.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="item";
+  div.innerHTML=`
+   <div class="item-top">
+    <img src="${safe(p.image || "https://placehold.co/100")}" alt="">
+    <div class="item-info">
+     <strong>${safe(p.name)}</strong>
+     <small>${safe(p.category)} | ${money(p.price)}</small>
+     <small>${p.inStock===false?"بەردەست نییە":"بەردەستە"}</small>
+    </div>
+   </div>
+   <div class="actions">
+    <button class="edit">دەستکاری</button>
+    <button class="delete">سڕینەوە</button>
+   </div>`;
+
+  const buttons=div.querySelectorAll("button");
+  buttons[0].onclick=()=>editProduct(p.id);
+  buttons[1].onclick=()=>deleteProduct(p.id);
+  box.appendChild(div);
+ });
+}
+
+$("saveProduct").onclick=async()=>{
+ const name=$("prodName").value.trim();
+ const price=Number($("prodPrice").value);
+ const category=$("prodCat").value;
+ const image=$("prodImg").value.trim();
+ const inStock=$("prodStock").checked;
+
+ if(!name || !category || $("prodPrice").value==="" ||
+    !Number.isFinite(price) || price<0){
+  showMessage("prodMsg","ناو، نرخ و پۆل بە دروستی پڕبکەرەوە.");
+  return;
+ }
+
+ const data={name,price,category,image,inStock};
+ $("saveProduct").disabled=true;
+
+ try{
+  if(editingId){
+   await updateDoc(doc(db,"products",editingId),data);
+   showMessage("prodMsg","کاڵاکە نوێکرایەوە.",true);
+  }else{
+   await addDoc(collection(db,"products"),data);
+   showMessage("prodMsg","کاڵاکە زیادکرا.",true);
+  }
+  resetProductForm();
+  await loadProducts();
+ }catch(e){
+  showMessage("prodMsg","هەڵە: "+e.message);
+ }finally{
+  $("saveProduct").disabled=false;
+ }
+};
+
+function editProduct(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+
+ editingId=id;
+ $("prodName").value=p.name||"";
+ $("prodPrice").value=p.price??"";
+ $("prodCat").value=p.category||"";
+ $("prodImg").value=p.image||"";
+ $("prodStock").checked=p.inStock!==false;
+ $("productFormTitle").textContent="✏️ دەستکاری کاڵا";
+ $("saveProduct").textContent="پاشەکەوتکردنی گۆڕانکاری";
+ $("cancelEdit").classList.remove("hidden");
+ $("products").scrollIntoView({behavior:"smooth"});
+}
+
+function resetProductForm(){
+ editingId=null;
+ $("prodName").value="";
+ $("prodPrice").value="";
+ $("prodCat").value="";
+ $("prodImg").value="";
+ $("prodStock").checked=true;
+ $("productFormTitle").textContent="➕ زیادکردنی کاڵای نوێ";
+ $("saveProduct").textContent="پاشەکەوتکردن";
+ $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").onclick=resetProductForm;
+
+async function deleteProduct(id){
+ if(!confirm("دڵنیایت لە سڕینەوەی ئەم کاڵایە؟"))return;
+ try{
+  await deleteDoc(doc(db,"products",id));
+  await loadProducts();
+ }catch(e){
+  showMessage("prodMsg","هەڵە لە سڕینەوە: "+e.message);
+ }
+}
+
+// Orders
+async function loadOrders(){
+ const box=$("orderList");
+ box.innerHTML='<div class="empty">بارکردنی داواکارییەکان...</div>';
+
+ try{
+  const snap=await getDocs(collection(db,"orders"));
+  const orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  $("orderCount").textContent=orders.length;
+  box.innerHTML="";
+
+  if(!orders.length){
+   box.innerHTML='<div class="empty">هێشتا هیچ داواکارییەک نییە.</div>';
+   return;
+  }
+
+  orders.sort((a,b)=>{
+   const at=a.createdAt?.seconds||0;
+   const bt=b.createdAt?.seconds||0;
+   return bt-at;
+  });
+
+  orders.forEach(o=>{
+   const div=document.createElement("div");
+   div.className="item";
+
+   const items=Array.isArray(o.items)?o.items:[];
+   const itemText=items.map(i=>
+    `${safe(i.name)} × ${Number(i.quantity)||1}`
+   ).join("<br>");
+
+   const statuses=[
+    ["pending","چاوەڕوان"],
+    ["confirmed","پەسەندکرا"],
+    ["shipped","نێردرا"],
+    ["delivered","گەیشت"],
+    ["cancelled","هەڵوەشێنراوە"]
+   ];
+
+   div.innerHTML=`
+    <strong>داواکاری: ${safe(o.id)}</strong>
+    <p>کڕیار: ${safe(o.customerName)}</p>
+    <p>مۆبایل: ${safe(o.phone)}</p>
+    <p>ناونیشان: ${safe(o.address)}</p>
+    <p>کاڵاکان:<br>${itemText}</p>
+    <strong>کۆی گشتی: ${money(o.total)}</strong>
+    <div class="order-status">
+     <label>دۆخی داواکاری</label>
+     <select class="statusSelect">
+      ${statuses.map(s=>`<option value="${s[0]}" ${o.status===s[0]?"selected":""}>${s[1]}</option>`).join("")}
+     </select>
+    </div>
+    <button class="saveStatus" style="width:100%">نوێکردنەوەی دۆخ</button>
+   `;
+
+   div.querySelector(".saveStatus").onclick=async()=>{
+    const status=div.querySelector(".statusSelect").value;
+    try{
+     await updateDoc(doc(db,"orders",o.id),{status});
+     alert("دۆخی داواکاری نوێکرایەوە.");
+    }catch(e){
+     alert("هەڵە: "+e.message);
     }
+   };
 
-    document.getElementById("addCatBtn").onclick = async () => {
-      catMsg.textContent = "";
-      const name = catName.value.trim();
-      if (!name) {
-        catMsg.textContent = "تکایە ناوی پۆلێن بنووسە.";
-        return;
-      }
-      try {
-        await addDoc(collection(db, "categories"), { name });
-        catName.value = "";
-        await loadCategories();
-      } catch (e) {
-        catMsg.textContent = "هەڵە لە زیادکردنی پۆلێن: " + e.message;
-      }
-    };
+   box.appendChild(div);
+  });
+ }catch(e){
+  box.innerHTML='<div class="empty">نەتوانرا داواکارییەکان بخوێندرێنەوە: '+safe(e.message)+'</div>';
+ }
+}
 
-    document.getElementById("addProdBtn").onclick = async () => {
-      prodMsg.textContent = "";
-      const name = prodName.value.trim();
-      const price = Number(prodPrice.value);
-      const category = prodCat.value;
-      const image = prodImg.value.trim();
-      const inStock = prodStock.checked;
-      if (!name || !category) {
-        prodMsg.textContent = "ناوی کاڵا و پۆلێن پێویستن.";
-        return;
-      }
-      try {
-        await addDoc(collection(db, "products"), { name, price, category, image, inStock });
-        prodName.value = prodPrice.value = prodImg.value = "";
-        await loadProducts();
-      } catch (e) {
-        prodMsg.textContent = "هەڵە لە پاشەکەوتکردنی کاڵا: " + e.message;
-      }
-    };
+$("refreshOrders").onclick=loadOrders;
 
-    async function loadProducts() {
-      const snap = await getDocs(collection(db, "products"));
-      prodList.innerHTML = "";
-      snap.forEach(d => {
-        const p = d.data();
-        const div = document.createElement("div");
-        div.className = "row";
-        div.innerHTML = `<span><b>${p.name || d.id}</b> — ${p.category || ""} — ${p.price ?? ""}</span>`;
-        const del = document.createElement("button");
-        del.textContent = "سڕینەوە";
-        del.className = "danger";
-        del.onclick = async () => {
-          try {
-            await deleteDoc(doc(db, "products", d.id));
-            await loadProducts();
-          } catch (e) {
-            prodMsg.textContent = "هەڵە لە سڕینەوە: " + e.message;
-          }
-        };
-        div.appendChild(del);
-        prodList.appendChild(div);
-      });
-    }
-  </script>
+</script>
 </body>
 </html>
