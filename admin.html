@@ -186,8 +186,38 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
+const SUPABASE_URL = "https://talanrbpyzhmtqhhgzmo.supabase.co";
+const SUPABASE_ANON_KEY = "";
 const ADMIN_UID = "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
+ async function getImageKitAuth() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("تکایە سەرەتا بچۆ ژوورەوە");
+  }
+
+  const firebaseToken = await user.getIdToken();
+
+  const response = await fetch(
+    `${SUPABASE_URL}/functions/v1/smooth-responder`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        "x-firebase-id-token": firebaseToken
+      },
+      body: JSON.stringify({})
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  return await response.json();
+}
 const $ = id => document.getElementById(id);
 
 let products = [];
