@@ -187,11 +187,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const SUPABASE_URL = "https://talanrbpyzhmtqhhgzmo.supabase.co";
-const SUPABASE_ANON_KEY = "curl -L -X POST 'https://talanrbpyzhmtqhhgzmo.supabase.co/functions/v1/smooth-responder' \
-  -H 'Authorization: Bearer sb_publishable_2NR4-yLygkhYuRUYesIU5g_hWOC_sED' \
-  -H 'apikey: sb_publishable_2NR4-yLygkhYuRUYesIU5g_hWOC_sED' \
-  -H 'Content-Type: application/json' \
-  --data '{"name":"Functions"}'";
+const SUPABASE_ANON_KEY = "HIDDEN";
 const ADMIN_UID = "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
  async function getImageKitAuth() {
   const user = auth.currentUser;
