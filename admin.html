@@ -138,7 +138,6 @@ label{font-size:14px;font-weight:bold}
    <button class="tab" data-tab="orders">داواکارییەکان</button>
   </div>
 
-  <!-- Products -->
   <section id="products" class="section active">
 
    <div class="card">
@@ -197,7 +196,6 @@ label{font-size:14px;font-weight:bold}
    </div>
   </section>
 
-  <!-- Categories -->
   <section id="categories" class="section">
    <div class="card">
     <h3>➕ زیادکردنی پۆلی نوێ</h3>
@@ -214,7 +212,6 @@ label{font-size:14px;font-weight:bold}
    </div>
   </section>
 
-  <!-- Orders -->
   <section id="orders" class="section">
    <div class="card">
     <h3>🛍️ داواکارییەکانی کڕیاران</h3>
@@ -263,6 +260,10 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
  "sb_publishable_2NR4-yLygkhYuRUYesIU5g_hWOC_sED";
 
+// ImageKit Public Key
+const IMAGEKIT_PUBLIC_KEY =
+ "public_p1JDKkPNCewtQh1em1u6+CNX8pA=";
+
 const ADMIN_UID = "fG7h5ytscVhEpxFbbswHT2Mhfvu1";
 
 const $ = id => document.getElementById(id);
@@ -293,6 +294,7 @@ function money(value){
 
 // ImageKit authentication
 async function getImageKitAuth(){
+
  const user=auth.currentUser;
 
  if(!user){
@@ -315,18 +317,24 @@ async function getImageKitAuth(){
  );
 
  if(!response.ok){
-  throw new Error("هەڵە لە وەرگرتنی زانیاری ImageKit: "+
-   await response.text());
+  throw new Error(
+   "هەڵە لە وەرگرتنی زانیاری ImageKit: "+
+   await response.text()
+  );
  }
 
  const data=await response.json();
 
- if(!data.token || !data.signature ||
-    !data.expire || !data.publicKey){
+ if(!data.token || !data.signature || !data.expire){
   throw new Error("زانیاری ImageKit تەواو نییە.");
  }
 
- return data;
+ return {
+  token:data.token,
+  signature:data.signature,
+  expire:data.expire,
+  publicKey:IMAGEKIT_PUBLIC_KEY
+ };
 }
 
 // Upload one image
