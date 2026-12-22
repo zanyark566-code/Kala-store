@@ -103,22 +103,21 @@ label{font-size:14px;font-weight:bold}
 }
 </style>
  <link rel="manifest" href="/Kala-store/admin-manifest.json">
- <meta name="theme-color" content="#087d49">
- <meta name="mobile-web-app-capable" content="yes">
- <meta name="apple-mobile-web-app-capable" content="yes">
- <meta name="apple-mobile-web-app-status-bar-style" content="default">
- <link rel="apple-touch-icon" href="/Kala-store/admin-icon-192.png">
- <script>
-  if ("serviceWorker" in navigator) {
-   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/Kala-store/service-worker.js", {
-     scope: "/Kala-store/"
-    }).catch((err) => console.error("SW error:", err));
-   });
-  }
- </script>
-</head>
+<meta name="theme-color" content="#087d49">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/Kala-store/admin-icon-192.png">
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/Kala-store/admin-sw.js", {
+      scope: "/Kala-store/"
+    }).catch(err => console.error("Admin SW error:", err));
+  });
+}
+</script>
 </head>
 
 <body>
