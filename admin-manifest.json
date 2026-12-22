@@ -1,4 +1,5 @@
 {
+  "id": "/Kala-store/admin-app",
   "name": "KALA Admin",
   "short_name": "KALA Admin",
   "start_url": "/Kala-store/admin.html",
