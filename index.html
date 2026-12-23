@@ -27,7 +27,6 @@
 }
 
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
 
 body{
@@ -83,7 +82,7 @@ header{
  margin-right:4px;
 }
 
-/* Colorful hero */
+/* Hero */
 
 .hero{
  margin:16px 12px;
@@ -199,20 +198,22 @@ header{
 .categories::-webkit-scrollbar{display:none}
 
 .cat{
+ --cat-color:#087D49;
+ --cat-bg:#EAF5ED;
  white-space:nowrap;
- border:1px solid #e5e1d8;
- background:white;
+ border:1px solid color-mix(in srgb,var(--cat-color) 25%,white);
+ background:var(--cat-bg);
  padding:11px 17px;
  border-radius:25px;
- color:var(--text);
+ color:var(--cat-color);
  transition:.2s;
  box-shadow:0 3px 9px #263b5208;
 }
 
 .cat.active{
- background:linear-gradient(120deg,var(--green),var(--green2));
+ background:var(--cat-color);
  color:white;
- border-color:transparent;
+ border-color:var(--cat-color);
  box-shadow:0 5px 13px #087d4930;
 }
 
@@ -220,6 +221,8 @@ header{
  display:flex;
  align-items:center;
  justify-content:space-between;
+ flex-wrap:wrap;
+ gap:9px;
  margin:15px 0;
 }
 
@@ -249,6 +252,15 @@ header{
  border-radius:20px;
 }
 
+.favorite-filter{
+ border:1px solid #f5c5d2;
+ background:#fff0f3;
+ color:#d93462;
+ padding:8px 12px;
+ border-radius:12px;
+ font-weight:bold;
+}
+
 /* Products */
 
 .grid{
@@ -264,6 +276,7 @@ header{
  border:1px solid #eee9df;
  box-shadow:0 5px 18px #263b520d;
  transition:transform .2s,box-shadow .2s;
+ position:relative;
 }
 
 .product:active{transform:scale(.98)}
@@ -318,6 +331,31 @@ header{
  margin-top:8px;
 }
 
+/* Favorite heart */
+
+.favorite-btn{
+ position:absolute;
+ top:9px;
+ left:9px;
+ z-index:2;
+ width:39px;
+ height:39px;
+ border:0;
+ border-radius:50%;
+ background:#ffffffed;
+ color:#777;
+ font-size:23px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 3px 10px #0002;
+}
+
+.favorite-btn.liked{
+ color:#E53965;
+ background:#fff0f3;
+}
+
 .empty{
  text-align:center;
  padding:35px 12px;
@@ -363,8 +401,8 @@ footer{
  flex-direction:column;
  align-items:center;
  gap:4px;
- min-width:65px;
- font-size:11px;
+ min-width:58px;
+ font-size:10px;
  font-weight:bold;
  padding:3px;
 }
@@ -381,6 +419,8 @@ footer{
  border-radius:12px;
  padding:5px 12px;
 }
+
+.fav-nav-heart{color:#E53965}
 
 /* Panels */
 
@@ -647,7 +687,7 @@ footer{
  .hero h1{font-size:22px}
  .product-info{padding:10px}
  .product img{height:130px}
- .nav-item{min-width:58px}
+ .nav-item{min-width:0;font-size:10px}
 }
 </style>
 </head>
@@ -663,7 +703,7 @@ footer{
 
 <section class="hero" id="home">
  <div class="hero-label">✨ بەخێربێیت بۆ بازاڕی KALA</div>
- <h1>هەموو شتێک لە یەک شوێن 🌈</h1>
+ <h1>هەموو شتێک لە یەک شوێن</h1>
  <p>کاڵای دڵخوازت بدۆزەرەوە، بە ئاسانی هەڵیبژێرە و داواکارییەکەت بنێرە.</p>
  <small>🛍️ کڕینێکی ئاسان و خێرا</small>
 </section>
@@ -680,8 +720,11 @@ footer{
  </div>
 
  <div class="section-head">
-  <h2 class="section-title">کاڵاکان</h2>
+  <h2 class="section-title" id="sectionTitle">کاڵاکان</h2>
   <small id="productCount"></small>
+  <button class="favorite-filter" id="favoriteFilter" type="button">
+   ♡ دڵخوازەکان
+  </button>
  </div>
 
  <div class="grid" id="grid">
@@ -698,6 +741,7 @@ footer{
 <!-- Bottom navigation -->
 
 <nav class="bottom-nav">
+
  <button class="nav-item active" id="navHome">
   <span class="nav-icon">🏠</span>
   <span>ماڵەوە</span>
@@ -708,10 +752,17 @@ footer{
   <span>کاڵاکان</span>
  </button>
 
+ <button class="nav-item" id="navFavorites">
+  <span class="nav-icon fav-nav-heart">♡</span>
+  <span>دڵخوازەکان</span>
+  <span id="favoriteCount">0</span>
+ </button>
+
  <button class="nav-item" id="navCart">
   <span class="nav-icon">🛒</span>
   <span>سەبەتە</span>
  </button>
+
 </nav>
 
 <!-- Cart -->
@@ -837,10 +888,21 @@ const DELIVERY_FEE=5000;
 
 let products=[],categories=[],cart=[],selectedCategory="all";
 let detailProduct=null,detailImageIndex=0;
+let favorites=[];
+let favoritesOnly=false;
 
 const $=id=>document.getElementById(id);
 
 const money=n=>Math.round(n).toLocaleString("en-US")+" د.ع";
+
+/* Load saved favorites */
+
+try{
+ favorites=JSON.parse(localStorage.getItem("kalaFavorites")||"[]");
+ if(!Array.isArray(favorites))favorites=[];
+}catch(e){
+ favorites=[];
+}
 
 /* Phone validation */
 
@@ -882,6 +944,63 @@ function productImages(p){
  return old?[old]:[];
 }
 
+/* Favorites */
+
+function saveFavorites(){
+ try{
+  localStorage.setItem("kalaFavorites",JSON.stringify(favorites));
+ }catch(error){
+  console.error("Favorites storage:",error);
+ }
+}
+
+function toggleFavorite(id){
+
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+ }else{
+  favorites.push(id);
+ }
+
+ saveFavorites();
+ updateFavoriteCount();
+ renderProducts();
+}
+
+function updateFavoriteCount(){
+ $("favoriteCount").textContent=favorites.length;
+}
+
+/* Category colors */
+
+function categoryColor(name){
+
+ const n=String(name||"").toLowerCase();
+
+ if(/ئەلێکترۆ|ئەلیکترۆ|electronic|مۆبایل|مۆبایلی/.test(n))
+  return ["#2878D0","#EAF3FF"];
+
+ if(/جلوبەرگ|جل|پۆشاک|کراس|پانتۆڵ|clothes|fashion/.test(n))
+  return ["#D94F91","#FFF0F7"];
+
+ if(/جوانکاری|کۆسمێتیک|beauty|میکیاژ/.test(n))
+  return ["#8654C8","#F4EDFF"];
+
+ if(/ماڵ|کەلوپەل|home|ئامێری/.test(n))
+  return ["#E98A32","#FFF3E7"];
+
+ if(/خواردن|خۆراک|food/.test(n))
+  return ["#269B63","#EAF8F0"];
+
+ if(/منداڵ|یاری|baby|kids/.test(n))
+  return ["#D4A51C","#FFF8DC"];
+
+ if(/کتێب|پەرتووک|book/.test(n))
+  return ["#258E9C","#E8F8FA"];
+
+ return ["#087D49","#EAF5ED"];
+}
+
 /* Load Firebase data */
 
 async function loadData(){
@@ -898,6 +1017,7 @@ async function loadData(){
 
   renderCategories();
   renderProducts();
+  updateFavoriteCount();
 
  }catch(error){
 
@@ -925,6 +1045,10 @@ function renderCategories(){
   btn.textContent=cat.name||"بێ ناو";
   btn.dataset.cat=cat.name||"";
 
+  const colors=categoryColor(cat.name);
+  btn.style.setProperty("--cat-color",colors[0]);
+  btn.style.setProperty("--cat-bg",colors[1]);
+
   box.appendChild(btn);
 
  });
@@ -934,6 +1058,13 @@ function renderCategories(){
   btn.addEventListener("click",()=>{
 
    selectedCategory=btn.dataset.cat;
+   favoritesOnly=false;
+
+   $("favoriteFilter").textContent="♡ دڵخوازەکان";
+   $("sectionTitle").textContent="کاڵاکان";
+
+   $("favoriteFilter").style.background="#fff0f3";
+   $("favoriteFilter").style.color="#d93462";
 
    box.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
 
@@ -959,7 +1090,9 @@ function renderProducts(){
 
   const searchOK=String(p.name||"").toLowerCase().includes(term);
 
-  return categoryOK&&searchOK&&p.inStock!==false;
+  const favoriteOK=!favoritesOnly||favorites.includes(p.id);
+
+  return categoryOK&&searchOK&&favoriteOK&&p.inStock!==false;
 
  });
 
@@ -967,7 +1100,9 @@ function renderProducts(){
 
  if(!filtered.length){
 
-  $("grid").innerHTML='<div class="empty">هیچ کاڵایەک نەدۆزرایەوە.</div>';
+  $("grid").innerHTML='<div class="empty">'+
+   (favoritesOnly?"هێشتا هیچ کاڵایەکت لایک نەکردووە ❤️":"هیچ کاڵایەک نەدۆزرایەوە.")+
+   '</div>';
 
   return;
 
@@ -979,9 +1114,19 @@ function renderProducts(){
 
   const firstImage=images[0]||"https://placehold.co/400x300?text=KALA";
 
+  const liked=favorites.includes(p.id);
+
   return `
 
    <article class="product">
+
+    <button
+     class="favorite-btn ${liked?"liked":""}"
+     data-favorite="${safeText(p.id)}"
+     aria-label="دڵخوازکردنی کاڵا"
+     title="دڵخوازکردن">
+     ${liked?"♥":"♡"}
+    </button>
 
     <img src="${safeText(firstImage)}"
      alt="${safeText(p.name)}"
@@ -1011,6 +1156,12 @@ function renderProducts(){
 
  }).join("");
 
+ $("grid").querySelectorAll("[data-favorite]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   toggleFavorite(btn.dataset.favorite);
+  });
+ });
+
  $("grid").querySelectorAll("[data-id]").forEach(btn=>{
   btn.addEventListener("click",()=>addToCart(btn.dataset.id));
  });
@@ -1022,6 +1173,36 @@ function renderProducts(){
 }
 
 $("search").addEventListener("input",renderProducts);
+
+/* Favorite filter */
+
+$("favoriteFilter").addEventListener("click",()=>{
+
+ favoritesOnly=!favoritesOnly;
+
+ $("favoriteFilter").textContent=
+  favoritesOnly?"♥ هەموو کاڵاکان":"♡ دڵخوازەکان";
+
+ $("sectionTitle").textContent=
+  favoritesOnly?"دڵخوازەکان ❤️":"کاڵاکان";
+
+ $("favoriteFilter").style.background=
+  favoritesOnly?"#FFE8EF":"#FFF0F3";
+
+ $("favoriteFilter").style.color=
+  favoritesOnly?"#D93462":"#D93462";
+
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+
+ if(favoritesOnly){
+  $("navFavorites").classList.add("active");
+ }else{
+  $("navProducts").classList.add("active");
+ }
+
+ renderProducts();
+
+});
 
 /* Product details */
 
@@ -1401,13 +1582,27 @@ $("orderForm").addEventListener("submit",async e=>{
 
 });
 
-/* Bottom navigation actions */
+/* Bottom navigation */
+
+function setActiveNav(id){
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+ $(id).classList.add("active");
+}
 
 $("navHome").addEventListener("click",()=>{
 
- document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+ favoritesOnly=false;
+ selectedCategory="all";
 
- $("navHome").classList.add("active");
+ $("favoriteFilter").textContent="♡ دڵخوازەکان";
+ $("sectionTitle").textContent="کاڵاکان";
+
+ document.querySelectorAll(".cat").forEach(b=>{
+  b.classList.toggle("active",b.dataset.cat==="all");
+ });
+
+ renderProducts();
+ setActiveNav("navHome");
 
  window.scrollTo({top:0,behavior:"smooth"});
 
@@ -1415,9 +1610,27 @@ $("navHome").addEventListener("click",()=>{
 
 $("navProducts").addEventListener("click",()=>{
 
- document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+ favoritesOnly=false;
 
- $("navProducts").classList.add("active");
+ $("favoriteFilter").textContent="♡ دڵخوازەکان";
+ $("sectionTitle").textContent="کاڵاکان";
+
+ setActiveNav("navProducts");
+ renderProducts();
+
+ $("productsSection").scrollIntoView({behavior:"smooth"});
+
+});
+
+$("navFavorites").addEventListener("click",()=>{
+
+ favoritesOnly=true;
+
+ $("favoriteFilter").textContent="♥ هەموو کاڵاکان";
+ $("sectionTitle").textContent="دڵخوازەکان ❤️";
+
+ setActiveNav("navFavorites");
+ renderProducts();
 
  $("productsSection").scrollIntoView({behavior:"smooth"});
 
@@ -1425,39 +1638,28 @@ $("navProducts").addEventListener("click",()=>{
 
 $("navCart").addEventListener("click",()=>{
 
- document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
-
- $("navCart").classList.add("active");
-
+ setActiveNav("navCart");
  openCart();
 
 });
 
 $("openCart").addEventListener("click",()=>{
-
- document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
-
- $("navCart").classList.add("active");
-
+ setActiveNav("navCart");
 });
 
+updateCart();
+updateFavoriteCount();
 loadData();
 
 </script>
 
 <script>
-
 if("serviceWorker" in navigator){
-
  window.addEventListener("load",()=>{
-
   navigator.serviceWorker.register("/Kala-store/service-worker.js")
    .catch(error=>console.error("Service Worker:",error));
-
  });
-
 }
-
 </script>
 
 </body>
