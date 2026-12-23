@@ -4,91 +4,498 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#078b50">
+<meta name="theme-color" content="#087D49">
 <meta name="description" content="KALA - کڕین و فرۆشتنی کاڵاکان لە عێراق">
 <link rel="manifest" href="/Kala-store/manifest.json">
 <title>KALA | کڕین و فرۆشتن</title>
 
 <style>
 :root{
- --green:#078b50;--dark:#075c38;--light:#eaf8f0;
- --bg:#f5f8f6;--white:#fff;--text:#202b25;--muted:#78857d;
+ --green:#087D49;
+ --dark:#263B52;
+ --light:#EAF5ED;
+ --bg:#F5F3EE;
+ --white:#fff;
+ --text:#263B52;
+ --muted:#78857D;
+ --gold:#F4B942;
+ --orange:#E87555;
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+}
+
 button,input,textarea{font-family:inherit}
 button{cursor:pointer}
-header{background:white;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #0000000b}
-.logo{font-size:30px;font-weight:1000;color:var(--green)}
-.logo span{color:#202b25}
-.cart-btn{border:0;background:var(--green);color:white;padding:11px 17px;border-radius:13px;font-weight:bold}
-.hero{margin:18px 12px;padding:28px 22px;border-radius:23px;color:white;background:linear-gradient(125deg,#064d31,#078b50,#19ae70);position:relative;overflow:hidden}
-.hero:after{content:"KALA";position:absolute;left:8px;bottom:-24px;font-size:75px;font-weight:1000;color:#ffffff12}
+
+header{
+ background:rgba(255,255,255,.97);
+ padding:13px 5%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 4px 20px #263b520c;
+ border-bottom:1px solid #e9e5dc;
+}
+
+.logo{
+ font-size:30px;
+ font-weight:1000;
+ color:var(--green);
+ letter-spacing:1px;
+}
+.logo span{color:var(--gold)}
+
+.cart-btn{
+ border:0;
+ background:linear-gradient(120deg,#087d49,#12a56b);
+ color:white;
+ padding:11px 17px;
+ border-radius:14px;
+ font-weight:bold;
+ box-shadow:0 4px 12px #087d4930;
+}
+
+.hero{
+ margin:18px 12px;
+ padding:28px 22px;
+ border-radius:23px;
+ color:white;
+ background:linear-gradient(125deg,#263b52 0%,#087d49 65%,#16a66b 100%);
+ position:relative;
+ overflow:hidden;
+ box-shadow:0 10px 25px #263b5225;
+}
+
+.hero:after{
+ content:"KALA";
+ position:absolute;
+ left:8px;
+ bottom:-24px;
+ font-size:75px;
+ font-weight:1000;
+ color:#ffffff12;
+}
+
 .hero h1{font-size:25px;margin:0 0 12px}
 .hero p{line-height:1.9;margin:0;font-size:14px}
-.hero small{display:inline-block;margin-top:17px;background:#ffffff20;padding:8px 13px;border-radius:20px}
+
+.hero small{
+ display:inline-block;
+ margin-top:17px;
+ background:var(--gold);
+ color:var(--dark);
+ padding:8px 13px;
+ border-radius:20px;
+ font-weight:bold;
+}
+
 .container{max-width:1100px;margin:auto;padding:12px}
+
 .search-wrap{position:relative;margin:12px 0}
-.search{width:100%;padding:15px 45px 15px 15px;border:1px solid #e4eae6;border-radius:15px;font-size:15px;background:white;outline:none}
-.search:focus{border-color:var(--green)}
-.search-icon{position:absolute;right:16px;top:13px;font-size:19px}
-.categories{display:flex;gap:9px;overflow-x:auto;padding:8px 0 16px;scrollbar-width:none}
+
+.search{
+ width:100%;
+ padding:15px 45px 15px 15px;
+ border:1px solid #e8e3d9;
+ border-radius:15px;
+ font-size:15px;
+ background:white;
+ outline:none;
+ box-shadow:0 3px 12px #263b5208;
+}
+
+.search:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #087d4915;
+}
+
+.search-icon{
+ position:absolute;
+ right:16px;
+ top:13px;
+ font-size:19px;
+}
+
+.categories{
+ display:flex;
+ gap:9px;
+ overflow-x:auto;
+ padding:8px 0 16px;
+ scrollbar-width:none;
+}
+
 .categories::-webkit-scrollbar{display:none}
-.cat{white-space:nowrap;border:1px solid #e0e8e2;background:white;padding:10px 17px;border-radius:25px;color:var(--text)}
-.cat.active{background:var(--green);color:white;border-color:var(--green)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:13px 0}
-.section-title{font-size:20px;margin:0}
+
+.cat{
+ white-space:nowrap;
+ border:1px solid #e5e1d8;
+ background:white;
+ padding:10px 17px;
+ border-radius:25px;
+ color:var(--text);
+ transition:.2s;
+}
+
+.cat.active{
+ background:var(--dark);
+ color:white;
+ border-color:var(--dark);
+}
+
+.section-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin:13px 0;
+}
+
+.section-title{font-size:20px;margin:0;color:var(--dark)}
 .section-head small{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{background:white;border-radius:17px;overflow:hidden;border:1px solid #edf1ee;box-shadow:0 4px 14px #00000008}
-.product img{width:100%;height:145px;object-fit:cover;background:#edf2ee;display:block;cursor:pointer}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.product{
+ background:white;
+ border-radius:19px;
+ overflow:hidden;
+ border:1px solid #eee9df;
+ box-shadow:0 5px 18px #263b520c;
+ transition:transform .2s,box-shadow .2s;
+}
+
+.product:active{transform:scale(.98)}
+
+.product img{
+ width:100%;
+ height:145px;
+ object-fit:cover;
+ background:#f0eee8;
+ display:block;
+ cursor:pointer;
+}
+
 .product-info{padding:12px}
-.product h3{font-size:14px;margin:2px 0 10px;min-height:20px}
-.price{color:var(--green);font-weight:bold;margin-bottom:12px;font-size:15px}
-.add{width:100%;border:0;background:var(--light);color:var(--dark);padding:11px 5px;border-radius:11px;font-weight:bold}
-.add:active{background:var(--green);color:white}
-.details-btn{width:100%;border:1px solid #dce9df;background:white;color:var(--dark);padding:10px 5px;border-radius:11px;font-weight:bold;margin-top:7px}
-.empty{text-align:center;padding:35px 12px;color:var(--muted);grid-column:1/-1;background:white;border-radius:15px}
-footer{text-align:center;padding:25px;color:#8b968f;font-size:13px}
-.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:12px}
+
+.product h3{
+ font-size:14px;
+ margin:2px 0 10px;
+ min-height:20px;
+ color:var(--dark);
+}
+
+.price{
+ color:var(--green);
+ font-weight:bold;
+ margin-bottom:12px;
+ font-size:15px;
+}
+
+.add{
+ width:100%;
+ border:0;
+ background:var(--green);
+ color:white;
+ padding:11px 5px;
+ border-radius:12px;
+ font-weight:bold;
+}
+
+.add:active{background:var(--dark)}
+
+.details-btn{
+ width:100%;
+ border:1px solid #f4d994;
+ background:#fff9e9;
+ color:#85621c;
+ padding:10px 5px;
+ border-radius:11px;
+ font-weight:bold;
+ margin-top:7px;
+}
+
+.empty{
+ text-align:center;
+ padding:35px 12px;
+ color:var(--muted);
+ grid-column:1/-1;
+ background:white;
+ border-radius:15px;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:var(--muted);
+ font-size:13px;
+ border-top:1px solid #e8e3d9;
+ margin-top:25px;
+}
+
+.overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:30;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+}
+
 .overlay.show{display:flex}
-.panel{background:white;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:21px;padding:19px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0ed;padding-bottom:10px}
-.panel-head h2{font-size:19px}
-.close{border:0;background:#f0f3f1;border-radius:50%;width:36px;height:36px;font-size:22px}
-.cart-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eee}
-.cart-item img{width:65px;height:65px;object-fit:cover;border-radius:11px}
+
+.panel{
+ background:white;
+ width:100%;
+ max-width:480px;
+ max-height:90vh;
+ overflow:auto;
+ border-radius:23px;
+ padding:19px;
+ box-shadow:0 15px 50px #0002;
+}
+
+.panel-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #edf0ed;
+ padding-bottom:10px;
+}
+
+.panel-head h2{font-size:19px;color:var(--dark)}
+
+.close{
+ border:0;
+ background:#f0f3f1;
+ border-radius:50%;
+ width:36px;
+ height:36px;
+ font-size:22px;
+}
+
+.cart-item{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:13px 0;
+ border-bottom:1px solid #eee;
+}
+
+.cart-item img{
+ width:65px;
+ height:65px;
+ object-fit:cover;
+ border-radius:11px;
+}
+
 .cart-item-info{flex:1;min-width:0}
 .cart-item-info strong{font-size:14px}
-.qty{display:flex;align-items:center;gap:11px;margin-top:8px}
-.qty button{border:0;background:var(--light);color:var(--dark);padding:5px 12px;border-radius:8px;font-size:17px}
-.total{display:flex;justify-content:space-between;padding:12px 0;font-weight:bold;font-size:15px}
-.summary{padding:12px 0;line-height:2;border-top:1px solid #edf0ed;margin-top:10px}
-.summary-row{display:flex;justify-content:space-between;gap:10px}
-.summary-final{font-weight:bold;color:var(--green);font-size:17px;border-top:1px solid #edf0ed;padding-top:10px;margin-top:8px}
+
+.qty{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ margin-top:8px;
+}
+
+.qty button{
+ border:0;
+ background:var(--light);
+ color:var(--dark);
+ padding:5px 12px;
+ border-radius:8px;
+ font-size:17px;
+}
+
+.total{
+ display:flex;
+ justify-content:space-between;
+ padding:12px 0;
+ font-weight:bold;
+ font-size:15px;
+}
+
+.summary{
+ padding:12px 0;
+ line-height:2;
+ border-top:1px solid #edf0ed;
+ margin-top:10px;
+}
+
+.summary-row{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.summary-final{
+ font-weight:bold;
+ color:var(--green);
+ font-size:17px;
+ border-top:1px solid #edf0ed;
+ padding-top:10px;
+ margin-top:8px;
+}
+
 .field{margin:13px 0}
-.field label{display:block;margin-bottom:7px;font-weight:bold;font-size:14px}
-.field input,.field textarea{width:100%;padding:13px;border:1px solid #dfe6e1;border-radius:11px;font-size:15px;outline:none}
-.field input:focus,.field textarea:focus{border-color:var(--green)}
+
+.field label{
+ display:block;
+ margin-bottom:7px;
+ font-weight:bold;
+ font-size:14px;
+}
+
+.field input,.field textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #dfe6e1;
+ border-radius:11px;
+ font-size:15px;
+ outline:none;
+}
+
+.field input:focus,.field textarea:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #087d4915;
+}
+
 .field textarea{height:85px;resize:vertical}
-.checkout{width:100%;padding:14px;border:0;border-radius:12px;background:var(--green);color:white;font-size:16px;font-weight:bold}
+
+.checkout{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(120deg,#087d49,#12a56b);
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ box-shadow:0 5px 14px #087d4925;
+}
+
 .checkout:disabled{opacity:.6;cursor:not-allowed}
-.message{text-align:center;padding:12px;color:var(--green);line-height:1.8}
-.detail-image{width:100%;height:260px;object-fit:contain;background:#f2f5f3;border-radius:14px}
-.detail-nav{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
-.detail-nav button{border:0;background:var(--light);color:var(--dark);padding:9px 16px;border-radius:10px}
-.detail-description{line-height:2;color:#536158;white-space:pre-wrap;margin:15px 0}
-.detail-button{width:100%;border:0;background:var(--green);color:white;padding:13px;border-radius:12px;font-weight:bold}
+
+.message{
+ text-align:center;
+ padding:12px;
+ color:var(--green);
+ line-height:1.8;
+}
+
+.detail-image{
+ width:100%;
+ height:260px;
+ object-fit:contain;
+ background:#f5f3ee;
+ border-radius:14px;
+}
+
+.detail-nav{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:10px 0;
+}
+
+.detail-nav button{
+ border:0;
+ background:var(--light);
+ color:var(--dark);
+ padding:9px 16px;
+ border-radius:10px;
+}
+
+.detail-description{
+ line-height:2;
+ color:#536158;
+ white-space:pre-wrap;
+ margin:15px 0;
+}
+
+.detail-button{
+ width:100%;
+ border:0;
+ background:var(--green);
+ color:white;
+ padding:13px;
+ border-radius:12px;
+ font-weight:bold;
+}
+
+/* Phone field */
+
+.phone-box{
+ display:flex;
+ direction:ltr;
+ align-items:center;
+ border:1px solid #dfe6e1;
+ border-radius:11px;
+ background:white;
+ overflow:hidden;
+}
+
+.phone-prefix{
+ padding:13px;
+ background:var(--light);
+ color:var(--green);
+ font-weight:bold;
+ border-right:1px solid #dfe6e1;
+}
+
+.phone-box input{
+ border:0;
+ outline:none;
+ flex:1;
+ min-width:0;
+ text-align:left;
+ direction:ltr;
+}
+
+.phone-box:focus-within{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #087d4915;
+}
+
 @media(min-width:650px){
- .hero{max-width:1076px;margin:22px auto;padding:40px}
+ .hero{
+  max-width:1076px;
+  margin:22px auto;
+  padding:40px;
+ }
  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .product img{height:190px}
 }
-@media(min-width:950px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+@media(min-width:950px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+@media(max-width:400px){
+ .hero h1{font-size:22px}
+ .product-info{padding:10px}
+ .product img{height:130px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
  <div class="logo">KALA<span>.</span></div>
  <button class="cart-btn" id="openCart">🛒 سەبەتە <span id="cartCount">0</span></button>
@@ -101,50 +508,96 @@ footer{text-align:center;padding:25px;color:#8b968f;font-size:13px}
 </section>
 
 <main class="container">
+
  <div class="search-wrap">
   <span class="search-icon">🔍</span>
   <input class="search" id="search" placeholder="گەڕان بە ناوی کاڵا...">
  </div>
+
  <div class="categories" id="cats">
   <button class="cat active" data-cat="all">هەموو</button>
  </div>
+
  <div class="section-head">
   <h2 class="section-title">کاڵاکان</h2>
   <small id="productCount"></small>
  </div>
+
  <div class="grid" id="grid">
   <div class="empty">چاوەڕێی بارکردنی کاڵاکان...</div>
  </div>
+
 </main>
 
-<footer>KALA © 2026<br>هەموو مافەکان پارێزراون</footer>
+<footer>
+ KALA © 2026<br>
+ هەموو مافەکان پارێزراون
+</footer>
 
-<!-- سەبەتە -->
+<!-- Cart -->
+
 <div class="overlay" id="cartModal">
  <div class="panel">
+
   <div class="panel-head">
    <h2>🛒 سەبەتەی کڕین</h2>
    <button class="close" id="closeCart">×</button>
   </div>
+
   <div id="cartItems"></div>
+
   <div class="summary">
-   <div class="summary-row"><span>کۆی گشتی:</span><strong id="cartTotal">0 د.ع</strong></div>
+   <div class="summary-row">
+    <span>کۆی گشتی:</span>
+    <strong id="cartTotal">0 د.ع</strong>
+   </div>
   </div>
+
   <button class="checkout" id="goCheckout">تەواوکردنی داواکاری</button>
+
  </div>
 </div>
 
-<!-- تۆمارکردنی داواکاری -->
+<!-- Checkout -->
+
 <div class="overlay" id="checkoutModal">
  <div class="panel">
+
   <div class="panel-head">
    <h2>تۆمارکردنی داواکاری</h2>
    <button class="close" id="closeCheckout">×</button>
   </div>
+
   <form id="orderForm">
-   <div class="field"><label>ناوی تەواو</label><input id="customerName" required maxlength="80" placeholder="ناوی خۆت بنووسە"></div>
-   <div class="field"><label>ژمارەی مۆبایل</label><input id="customerPhone" type="tel" required maxlength="20" placeholder="07xxxxxxxxx"></div>
-   <div class="field"><label>ناونیشانی گەیاندن</label><textarea id="customerAddress" required maxlength="500" placeholder="پارێزگا، شار، گەڕەک و ناونیشان"></textarea></div>
+
+   <div class="field">
+    <label>ناوی تەواو</label>
+    <input id="customerName" required maxlength="80" placeholder="ناوی خۆت بنووسە">
+   </div>
+
+   <div class="field">
+    <label>ژمارەی مۆبایل</label>
+
+    <div class="phone-box">
+     <span class="phone-prefix">07</span>
+     <input
+      id="customerPhone"
+      type="tel"
+      inputmode="numeric"
+      dir="ltr"
+      maxlength="9"
+      minlength="9"
+      pattern="[0-9]{9}"
+      placeholder="xxxxxxxxx"
+      required
+     >
+    </div>
+   </div>
+
+   <div class="field">
+    <label>ناونیشانی گەیاندن</label>
+    <textarea id="customerAddress" required maxlength="500" placeholder="پارێزگا، شار، گەڕەک و ناونیشان"></textarea>
+   </div>
 
    <div id="checkoutSummary" class="summary">
     <div class="summary-row"><span>کۆی نرخی کاڵاکان:</span><span>0 د.ع</span></div>
@@ -153,25 +606,39 @@ footer{text-align:center;padding:25px;color:#8b968f;font-size:13px}
    </div>
 
    <button class="checkout" id="submitOrder" type="submit">ناردنی داواکاری</button>
+
    <div class="message" id="orderMessage"></div>
+
   </form>
  </div>
 </div>
 
-<!-- وردەکاری کاڵا -->
+<!-- Product Details -->
+
 <div class="overlay" id="detailModal">
  <div class="panel">
+
   <div class="panel-head">
    <h2>وردەکاری کاڵا</h2>
    <button class="close" id="closeDetail">×</button>
   </div>
+
   <div id="detailContent"></div>
+
  </div>
 </div>
 
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+ getFirestore,
+ collection,
+ getDocs,
+ addDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyBy_LDCqEol1pBKlJTi1Lzn4hhMOqM1fFM",
@@ -192,7 +659,18 @@ let products=[],categories=[],cart=[],selectedCategory="all";
 let detailProduct=null,detailImageIndex=0;
 
 const $=id=>document.getElementById(id);
+
 const money=n=>Math.round(n).toLocaleString("en-US")+" د.ع";
+
+/* Phone validation */
+
+const phoneField=$("customerPhone");
+
+phoneField.addEventListener("input",()=>{
+ phoneField.value=phoneField.value
+  .replace(/[^0-9]/g,"")
+  .slice(0,9);
+});
 
 function priceNumber(value){
  const n=Number(String(value??0).replace(/[^\d.]/g,""));
@@ -201,7 +679,11 @@ function priceNumber(value){
 
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
@@ -213,13 +695,19 @@ function safeImage(value){
 function productImages(p){
  const list=Array.isArray(p.images)?p.images:[];
  const valid=list.map(safeImage).filter(Boolean);
+
  if(valid.length)return valid.slice(0,7);
+
  const old=safeImage(p.image);
  return old?[old]:[];
 }
 
+/* Load Firebase data */
+
 async function loadData(){
+
  try{
+
   const [catSnap,productSnap]=await Promise.all([
    getDocs(collection(db,"categories")),
    getDocs(collection(db,"products"))
@@ -230,56 +718,91 @@ async function loadData(){
 
   renderCategories();
   renderProducts();
+
  }catch(error){
+
   console.error(error);
+
   $("grid").innerHTML='<div class="empty">هەڵە لە بارکردنی کاڵاکان. Firebase و Rules بپشکنە.</div>';
+
  }
+
 }
 
+/* Categories */
+
 function renderCategories(){
+
  const box=$("cats");
+
  box.innerHTML='<button class="cat active" data-cat="all">هەموو</button>';
 
  categories.forEach(cat=>{
+
   const btn=document.createElement("button");
+
   btn.className="cat";
   btn.textContent=cat.name||"بێ ناو";
   btn.dataset.cat=cat.name||"";
+
   box.appendChild(btn);
+
  });
 
  box.querySelectorAll(".cat").forEach(btn=>{
+
   btn.addEventListener("click",()=>{
+
    selectedCategory=btn.dataset.cat;
+
    box.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+
    btn.classList.add("active");
+
    renderProducts();
+
   });
+
  });
+
 }
 
+/* Products */
+
 function renderProducts(){
+
  const term=$("search").value.trim().toLowerCase();
 
  const filtered=products.filter(p=>{
+
   const categoryOK=selectedCategory==="all"||p.category===selectedCategory;
+
   const searchOK=String(p.name||"").toLowerCase().includes(term);
+
   return categoryOK&&searchOK&&p.inStock!==false;
+
  });
 
  $("productCount").textContent=filtered.length+" کاڵا";
 
  if(!filtered.length){
+
   $("grid").innerHTML='<div class="empty">هیچ کاڵایەک نەدۆزرایەوە.</div>';
+
   return;
+
  }
 
  $("grid").innerHTML=filtered.map(p=>{
+
   const images=productImages(p);
+
   const firstImage=images[0]||"https://placehold.co/400x300?text=KALA";
 
   return `
+
    <article class="product">
+
     <img src="${safeText(firstImage)}"
      alt="${safeText(p.name)}"
      loading="lazy"
@@ -287,7 +810,9 @@ function renderProducts(){
      onerror="this.src='https://placehold.co/400x300?text=KALA'">
 
     <div class="product-info">
+
      <h3>${safeText(p.name)}</h3>
+
      <div class="price">${money(priceNumber(p.price))}</div>
 
      <button class="add" data-id="${safeText(p.id)}">
@@ -297,9 +822,13 @@ function renderProducts(){
      <button class="details-btn" data-detail="${safeText(p.id)}">
       بینینی وردەکاری
      </button>
+
     </div>
+
    </article>
+
   `;
+
  }).join("");
 
  $("grid").querySelectorAll("[data-id]").forEach(btn=>{
@@ -309,42 +838,57 @@ function renderProducts(){
  $("grid").querySelectorAll("[data-detail]").forEach(btn=>{
   btn.addEventListener("click",()=>showProductDetails(btn.dataset.detail));
  });
+
 }
 
 $("search").addEventListener("input",renderProducts);
 
-/* وردەکاری و سلایدەری وێنە */
+/* Product details */
 
 function showProductDetails(id){
+
  const p=products.find(x=>x.id===id);
+
  if(!p)return;
 
  detailProduct=p;
  detailImageIndex=0;
+
  renderProductDetails();
+
  $("detailModal").classList.add("show");
+
 }
 
 function renderProductDetails(){
+
  if(!detailProduct)return;
 
  const p=detailProduct;
+
  const images=productImages(p);
+
  const image=images[detailImageIndex]||"https://placehold.co/500x350?text=KALA";
 
  $("detailContent").innerHTML=`
+
   <img class="detail-image"
    src="${safeText(image)}"
    alt="${safeText(p.name)}"
    onerror="this.src='https://placehold.co/500x350?text=KALA'">
 
   <div class="detail-nav">
+
    <button id="prevDetail">‹ پێشوو</button>
+
    <span>${images.length?detailImageIndex+1:0} / ${images.length}</span>
+
    <button id="nextDetail">دواتر ›</button>
+
   </div>
 
   <h3>${safeText(p.name)}</h3>
+
   <div class="price">${money(priceNumber(p.price))}</div>
 
   <div class="detail-description">${safeText(p.description||"هیچ وەسفێک بۆ ئەم کاڵایە دانەنراوە.")}</div>
@@ -352,73 +896,113 @@ function renderProductDetails(){
   <button class="detail-button" id="detailAdd">
    ＋ زیادکردن بۆ سەبەتە
   </button>
+
  `;
 
  $("prevDetail").addEventListener("click",()=>{
+
   if(images.length){
+
    detailImageIndex=(detailImageIndex-1+images.length)%images.length;
+
    renderProductDetails();
+
   }
+
  });
 
  $("nextDetail").addEventListener("click",()=>{
+
   if(images.length){
+
    detailImageIndex=(detailImageIndex+1)%images.length;
+
    renderProductDetails();
+
   }
+
  });
 
  $("detailAdd").addEventListener("click",()=>{
+
   addToCart(p.id);
+
   $("detailModal").classList.remove("show");
+
  });
+
 }
 
 $("closeDetail").addEventListener("click",()=>{
  $("detailModal").classList.remove("show");
 });
 
-/* زیادکردن بۆ سەبەتە */
+/* Add to cart */
 
 function addToCart(id){
+
  const product=products.find(p=>p.id===id);
+
  if(!product)return;
 
  const found=cart.find(p=>p.id===id);
+
  if(found)found.qty++;
+
  else cart.push({...product,qty:1});
 
  updateCart();
+
 }
 
-/* نوێکردنەوەی سەبەتە و نرخەکان */
+/* Update cart */
 
 function updateCart(){
+
  $("cartCount").textContent=cart.reduce((sum,p)=>sum+p.qty,0);
 
  if(!cart.length){
+
   $("cartItems").innerHTML='<div class="empty">سەبەتەکەت بەتاڵە.</div>';
+
  }else{
+
   $("cartItems").innerHTML=cart.map(p=>`
+
    <div class="cart-item">
+
     <img src="${safeText(productImages(p)[0]||"https://placehold.co/100x100?text=KALA")}" alt="">
+
     <div class="cart-item-info">
+
      <strong>${safeText(p.name)}</strong>
+
      <div>${money(priceNumber(p.price))}</div>
+
      <div class="qty">
+
       <button data-id="${safeText(p.id)}" data-change="-1">−</button>
+
       <span>${p.qty}</span>
+
       <button data-id="${safeText(p.id)}" data-change="1">+</button>
+
      </div>
+
     </div>
+
    </div>
+
   `).join("");
 
   $("cartItems").querySelectorAll("[data-change]").forEach(btn=>{
+
    btn.addEventListener("click",()=>changeQty(
     btn.dataset.id,Number(btn.dataset.change)
    ));
+
   });
+
  }
 
  const subtotal=cart.reduce(
@@ -426,64 +1010,87 @@ function updateCart(){
  );
 
  const delivery=cart.length?DELIVERY_FEE:0;
+
  const total=subtotal+delivery;
 
  $("cartTotal").textContent=money(total);
 
  $("cartItems").insertAdjacentHTML("beforeend",`
+
   <div class="summary">
+
    <div class="summary-row">
     <span>کۆی نرخی کاڵاکان:</span>
     <span>${money(subtotal)}</span>
    </div>
+
    <div class="summary-row">
     <span>کرێی گەیاندن:</span>
     <span>${money(delivery)}</span>
    </div>
+
    <div class="summary-final">
     کۆی گشتی: ${money(total)}
    </div>
+
   </div>
+
  `);
 
  $("checkoutSummary").innerHTML=`
+
   <div class="summary-row">
    <span>کۆی نرخی کاڵاکان:</span>
    <span>${money(subtotal)}</span>
   </div>
+
   <div class="summary-row">
    <span>کرێی گەیاندن:</span>
    <span>${money(delivery)}</span>
   </div>
+
   <div class="summary-final">
    کۆی گشتی: ${money(total)}
   </div>
+
  `;
+
 }
 
 function changeQty(id,change){
+
  const item=cart.find(p=>p.id===id);
+
  if(!item)return;
 
  item.qty+=change;
+
  if(item.qty<=0)cart=cart.filter(p=>p.id!==id);
 
  updateCart();
+
 }
 
-/* کردنەوە و داخستنی پەنجەرەکان */
+/* Modals */
 
 function openCart(){
+
  updateCart();
+
  $("cartModal").classList.add("show");
+
 }
 
 function closeCart(){
+
  $("cartModal").classList.remove("show");
+
 }
 
 function closeCheckout(){
+
  $("checkoutModal").classList.remove("show");
+
 }
 
 $("openCart").addEventListener("click",openCart);
@@ -491,32 +1098,61 @@ $("closeCart").addEventListener("click",closeCart);
 $("closeCheckout").addEventListener("click",closeCheckout);
 
 $("goCheckout").addEventListener("click",()=>{
+
  if(!cart.length){
+
   alert("سەبەتەکە بەتاڵە.");
+
   return;
+
  }
 
  closeCart();
+
  updateCart();
+
  $("orderMessage").textContent="";
+
  $("checkoutModal").classList.add("show");
+
 });
 
-/* ناردنی داواکاری بۆ Firebase */
+/* Submit order */
 
 $("orderForm").addEventListener("submit",async e=>{
+
  e.preventDefault();
 
  if(!cart.length){
+
   alert("سەبەتەکە بەتاڵە.");
+
   return;
+
  }
 
  const button=$("submitOrder");
+
  const message=$("orderMessage");
 
+ // Add the fixed 07 prefix
+
+ const phone="07"+phoneField.value.trim();
+
+ // Validate exactly 9 digits after 07
+
+ if(!/^07[0-9]{9}$/.test(phone)){
+
+  message.textContent="تکایە 9 ژمارەی دوای 07 بنووسە.";
+
+  return;
+
+ }
+
  button.disabled=true;
+
  button.textContent="تکایە چاوەڕێ بکە...";
+
  message.textContent="";
 
  const subtotal=cart.reduce(
@@ -524,56 +1160,88 @@ $("orderForm").addEventListener("submit",async e=>{
  );
 
  const deliveryFee=DELIVERY_FEE;
+
  const total=subtotal+deliveryFee;
 
  const order={
+
   customerName:$("customerName").value.trim(),
-  phone:$("customerPhone").value.trim(),
+
+  phone:phone,
+
   address:$("customerAddress").value.trim(),
 
   items:cart.map(p=>({
+
    productId:p.id,
+
    name:String(p.name||""),
+
    price:priceNumber(p.price),
+
    quantity:p.qty
+
   })),
 
   subtotal,
+
   deliveryFee,
+
   total,
+
   status:"pending",
+
   createdAt:serverTimestamp()
+
  };
 
  try{
+
   await addDoc(collection(db,"orders"),order);
 
   cart=[];
+
   updateCart();
+
   $("orderForm").reset();
 
   message.textContent="داواکارییەکەت بە سەرکەوتوویی تۆمارکرا ✓";
+
   button.textContent="داواکاری نێردرا ✓";
 
  }catch(error){
+
   console.error(error);
+
   message.textContent="ناردنی داواکاری سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەوە.";
+
   button.textContent="دووبارە هەوڵ بدەوە";
+
  }finally{
+
   button.disabled=false;
+
  }
+
 });
 
 loadData();
+
 </script>
 
 <script>
+
 if("serviceWorker" in navigator){
+
  window.addEventListener("load",()=>{
+
   navigator.serviceWorker.register("/Kala-store/service-worker.js")
    .catch(error=>console.error("Service Worker:",error));
+
  });
+
 }
+
 </script>
 
 </body>
