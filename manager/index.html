@@ -40,7 +40,12 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 <p>چوونەژوورەوە</p>
 <input id="email" type="email" placeholder="ئیمەیڵ">
 <input id="password" type="password" placeholder="پاسۆرد">
+
 <button id="loginBtn" onclick="login()">چوونەژوورەوە</button>
+
+<button type="button" class="secondary" onclick="resetPassword()">
+داواکردنی پاسۆردی نوێ
+</button>
 </div>
 
 <div id="dashboard">
@@ -155,6 +160,31 @@ async function callFunction(url,body){
  return result;
 }
 
+/* گۆڕینی پاسۆرد */
+async function resetPassword(){
+ const email=document.getElementById("email").value.trim();
+
+ if(!email){
+  showError("سەرەتا ئیمەیڵ بنووسە");
+  return;
+ }
+
+ showError("لینکی گۆڕینی پاسۆرد دەنێردرێت...");
+
+ try{
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+   redirectTo:"https://zanyark566-code.github.io/Kala-store/manager/"
+  });
+
+  if(error) throw error;
+
+  showError("ئەگەر ئەم ئیمەیڵە تۆمارکراو بێت، لینکی گۆڕینی پاسۆردی بۆ دەنێردرێت. Inbox و Spam بپشکنە.");
+ }catch(e){
+  showError("هەڵە: "+e.message);
+ }
+}
+
+/* چوونەژوورەوە */
 async function checkAccess(){
  const result=await callFunction(AUTH_URL,{});
 
@@ -209,6 +239,7 @@ function selectedPermissions(){
  ).map(x=>x.value);
 }
 
+/* بانگهێشتکردنی ئەدمین */
 async function inviteAdmin(){
  const btn=document.getElementById("inviteBtn");
  const msg=document.getElementById("inviteMessage");
@@ -242,6 +273,7 @@ async function inviteAdmin(){
  }
 }
 
+/* لیستی ئەدمینەکان */
 async function loadAdmins(){
  const list=document.getElementById("adminsList");
  list.textContent="چاوەڕێ بکە...";
