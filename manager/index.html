@@ -1,1 +1,132 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087d49">
+<title>KALA Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f4;color:#20352a;font-family:Tahoma,Arial,sans-serif;padding:20px}
+.container{max-width:480px;margin:50px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #0001}
+h2{text-align:center;color:#087d49}
+input,button{width:100%;padding:14px;margin-top:12px;border-radius:9px;font-size:15px}
+input{border:1px solid #ccd8cf}
+button{background:#087d49;color:white;border:0;font-weight:bold;cursor:pointer}
+#dashboard{display:none}
+#message{text-align:center;margin-top:15px;color:#b3261e}
+.info{background:#eaf8f0;padding:15px;border-radius:10px;margin-top:15px;line-height:2}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>KALA Manager</h2>
 
+<div id="login">
+<p>چوونەژوورەوە</p>
+<input id="email" type="email" placeholder="ئیمەیڵ">
+<input id="password" type="password" placeholder="پاسۆرد">
+<button onclick="login()">چوونەژوورەوە</button>
+</div>
+
+<div id="dashboard">
+<h3>بەخێربێیت</h3>
+<div class="info" id="account"></div>
+<button onclick="logout()">چوونەدەرەوە</button>
+</div>
+
+<div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://talanrbpyzhmtqhhgzmo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2NR4-yLygkhYuRUYesIU5g_hWOC_sED";
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/manager-auth";
+
+const message = document.getElementById("message");
+
+async function login(){
+  message.textContent = "چاوەڕێ بکە...";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    message.textContent = "ئیمەیڵ و پاسۆرد پڕ بکەرەوە";
+    return;
+  }
+
+  try{
+    const {data,error} = await client.auth.signInWithPassword({
+      email,password
+    });
+
+    if(error) throw error;
+
+    await checkAccess(data.session.access_token);
+  }catch(e){
+    message.textContent = "هەڵە: " + e.message;
+  }
+}
+
+async function checkAccess(token){
+  const response = await fetch(FUNCTION_URL,{
+    method:"POST",
+    headers:{
+      "Authorization":"Bearer " + token,
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_KEY
+    },
+    body:JSON.stringify({})
+  });
+
+  const result = await response.json();
+
+  if(!response.ok || !result.success){
+    await client.auth.signOut();
+    throw new Error(result.error || "ڕێگەپێدراو نیت");
+  }
+
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+
+  document.getElementById("account").innerHTML =
+    "<b>ئیمەیڵ:</b> " + escapeHTML(result.email) +
+    "<br><b>ڕۆڵ:</b> " + escapeHTML(result.role) +
+    "<br><b>مۆڵەتەکان:</b> " +
+    escapeHTML((result.permissions || []).join("، "));
+  message.textContent="";
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function logout(){
+  await client.auth.signOut();
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("login").style.display="block";
+  document.getElementById("password").value="";
+  message.textContent="چوویتە دەرەوە";
+}
+
+async function restoreSession(){
+  const {data} = await client.auth.getSession();
+  if(data.session){
+    try{
+      await checkAccess(data.session.access_token);
+    }catch(e){
+      message.textContent=e.message;
+    }
+  }
+}
+restoreSession();
+</script>
+</body>
+</html>
