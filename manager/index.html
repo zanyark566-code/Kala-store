@@ -18,7 +18,7 @@ button{background:#087d49;color:white;border:0;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6}
 .secondary{background:#52645a}
 .danger{background:#b3261e}
-#dashboard,#adminSection{display:none}
+#dashboard,#adminSection,#recoverySection{display:none}
 #message,.msg{margin-top:12px;line-height:1.8;overflow-wrap:anywhere;color:#b3261e}
 .info,.panel{background:#eaf8f0;padding:15px;border-radius:10px;margin-top:15px;line-height:2}
 .panel{background:#f7faf8;border:1px solid #e1eae4}
@@ -40,12 +40,17 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 <p>چوونەژوورەوە</p>
 <input id="email" type="email" placeholder="ئیمەیڵ">
 <input id="password" type="password" placeholder="پاسۆرد">
-
 <button id="loginBtn" onclick="login()">چوونەژوورەوە</button>
+<button type="button" class="secondary" onclick="resetPassword()">داواکردنی پاسۆردی نوێ</button>
+</div>
 
-<button type="button" class="secondary" onclick="resetPassword()">
-داواکردنی پاسۆردی نوێ
-</button>
+<!-- بەشی گۆڕینی پاسۆرد -->
+<div id="recoverySection">
+<h3>دانانی پاسۆردی نوێ</h3>
+<p>تکایە پاسۆردێکی نوێ بۆ ئەکاونتەکەت دابنێ.</p>
+<input id="newPassword" type="password" placeholder="پاسۆردی نوێ">
+<input id="confirmPassword" type="password" placeholder="دووبارە پاسۆردەکە بنووسە">
+<button id="updatePasswordBtn" onclick="updatePassword()">پاشەکەوتکردنی پاسۆرد</button>
 </div>
 
 <div id="dashboard">
@@ -59,13 +64,11 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 <div class="panel">
 <h3>زیادکردنی ئەدمینی نوێ</h3>
 <input id="newEmail" type="email" placeholder="ئیمەیڵی ئەدمینی نوێ">
-
 <label>ڕۆڵ</label>
 <select id="newRole">
 <option value="admin">Admin</option>
 <option value="manager">Manager</option>
 </select>
-
 <p>مۆڵەتەکان</p>
 <div class="perms">
 <label><input type="checkbox" value="view_orders" checked> بینینی داواکاری</label>
@@ -74,7 +77,6 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 <label><input type="checkbox" value="view_activity"> چاودێری چالاکی</label>
 <label><input type="checkbox" value="manage_admins"> بەڕێوەبردنی ئەدمین</label>
 </div>
-
 <button id="inviteBtn" onclick="inviteAdmin()">ناردنی بانگهێشت</button>
 <div id="inviteMessage" class="msg"></div>
 </div>
@@ -101,6 +103,8 @@ const SUPABASE_KEY =
 
 const AUTH_URL = SUPABASE_URL + "/functions/v1/manager-auth";
 const ADMINS_URL = SUPABASE_URL + "/functions/v1/manager-admins";
+const REDIRECT_URL =
+"https://zanyark566-code.github.io/Kala-store/manager/";
 
 const client = supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
  auth:{
@@ -132,7 +136,6 @@ async function getToken(){
 
 async function callFunction(url,body){
  const token=await getToken();
-
  const response=await fetch(url,{
   method:"POST",
   headers:{
@@ -160,7 +163,43 @@ async function callFunction(url,body){
  return result;
 }
 
-/* گۆڕینی پاسۆرد */
+/* دۆزینەوەی دۆخی گۆڕینی پاسۆرد */
+async function checkRecovery(){
+ const params=new URLSearchParams(window.location.search);
+ const hashParams=new URLSearchParams(
+  window.location.hash.replace(/^#/,"")
+ );
+
+ const isRecovery =
+  params.get("type")==="recovery" ||
+  hashParams.get("type")==="recovery" ||
+  hashParams.has("access_token") ||
+  hashParams.has("error");
+
+ if(!isRecovery) return false;
+
+ if(hashParams.get("error")){
+  showError("لینکی گۆڕینی پاسۆرد کێشەی هەیە: "+
+   (hashParams.get("error_description")||hashParams.get("error")));
+  return true;
+ }
+
+ const {data,error}=await client.auth.getSession();
+
+ if(error) throw error;
+
+ if(!data.session){
+  showError("لینکی گۆڕینی پاسۆرد بەسەرچووە یان دروست نییە. داوای لینکێکی نوێ بکە.");
+  return true;
+ }
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("recoverySection").style.display="block";
+ showError("");
+ return true;
+}
+
+/* ناردنی لینکی پاسۆرد */
 async function resetPassword(){
  const email=document.getElementById("email").value.trim();
 
@@ -173,22 +212,69 @@ async function resetPassword(){
 
  try{
   const {error}=await client.auth.resetPasswordForEmail(email,{
-   redirectTo:"https://zanyark566-code.github.io/Kala-store/manager/"
+   redirectTo:REDIRECT_URL
   });
 
   if(error) throw error;
 
-  showError("ئەگەر ئەم ئیمەیڵە تۆمارکراو بێت، لینکی گۆڕینی پاسۆردی بۆ دەنێردرێت. Inbox و Spam بپشکنە.");
+  showError("ئەگەر ئەم ئیمەیڵە تۆمارکراو بێت، لینکی گۆڕینی پاسۆردی بۆ نێردراوە. Inbox و Spam بپشکنە.");
  }catch(e){
   showError("هەڵە: "+e.message);
  }
 }
 
-/* چوونەژوورەوە */
+/* پاشەکەوتکردنی پاسۆردی نوێ */
+async function updatePassword(){
+ const btn=document.getElementById("updatePasswordBtn");
+ const password=document.getElementById("newPassword").value;
+ const confirm=document.getElementById("confirmPassword").value;
+
+ if(password.length<8){
+  showError("پاسۆرد دەبێت لانیکەم ٨ پیت بێت");
+  return;
+ }
+
+ if(password!==confirm){
+  showError("دوو پاسۆردەکە یەک ناگرنەوە");
+  return;
+ }
+
+ btn.disabled=true;
+ showError("پاسۆرد نوێ دەکرێتەوە...");
+
+ try{
+  const {data,error}=await client.auth.updateUser({
+   password:password
+  });
+
+  if(error) throw error;
+
+  await client.auth.signOut();
+
+  document.getElementById("recoverySection").style.display="none";
+  document.getElementById("login").style.display="block";
+  document.getElementById("email").value=data.user?.email||"";
+  document.getElementById("password").value="";
+  document.getElementById("newPassword").value="";
+  document.getElementById("confirmPassword").value="";
+
+  showError("پاسۆرد بە سەرکەوتوویی گۆڕدرا. ئێستا بە پاسۆردی نوێ داخڵ ببە.");
+
+  history.replaceState(null,"",REDIRECT_URL);
+
+ }catch(e){
+  showError("هەڵە: "+e.message);
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+/* پشکنینی دەسەڵات */
 async function checkAccess(){
  const result=await callFunction(AUTH_URL,{});
 
  document.getElementById("login").style.display="none";
+ document.getElementById("recoverySection").style.display="none";
  document.getElementById("dashboard").style.display="block";
 
  document.getElementById("account").innerHTML=
@@ -207,6 +293,7 @@ async function checkAccess(){
  message.textContent="";
 }
 
+/* Login */
 async function login(){
  const btn=document.getElementById("loginBtn");
  btn.disabled=true;
@@ -355,8 +442,12 @@ async function logout(){
  showError("چوویتە دەرەوە");
 }
 
+/* دەستپێکردنی پەڕە */
 async function restoreSession(){
  try{
+  const recovery=await checkRecovery();
+  if(recovery) return;
+
   const {data,error}=await client.auth.getSession();
   if(error) throw error;
   if(data.session) await checkAccess();
