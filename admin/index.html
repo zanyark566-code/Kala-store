@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
@@ -102,14 +103,72 @@ label{font-size:14px;font-weight:bold}
  text-align:center;margin-top:12px;
 }
 .income-card b{
- display:block;font-size:25px;margin-top:9px;
- color:white;
+ display:block;font-size:25px;margin-top:9px;color:white;
 }
 .income-card small{opacity:.9}
 .order-filter-wrap{
  display:flex;gap:7px;flex-wrap:wrap;margin:15px 0;
 }
 .order-filter-wrap .tab{font-size:12px;padding:9px 11px}
+
+/* جیاکردنەوەی کاڵاکان بەپێی پۆل */
+.category-product-group{
+ border:1px solid #dce9e0;
+ border-radius:14px;
+ padding:13px;
+ margin:14px 0;
+ background:#fbfefc;
+}
+.category-product-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ background:#eaf6ee;
+ padding:12px;
+ border-radius:10px;
+ margin-bottom:10px;
+ color:#087d49;
+ font-weight:bold;
+}
+.category-product-heading span{
+ background:#087d49;
+ color:white;
+ border-radius:20px;
+ padding:5px 10px;
+ font-size:12px;
+}
+
+/* نەخشەی داواکاریی پۆلەکان */
+.category-chart-row{margin:15px 0}
+.category-chart-label{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ font-size:13px;
+ margin-bottom:7px;
+}
+.category-chart-track{
+ height:15px;
+ background:#e8eee9;
+ border-radius:20px;
+ overflow:hidden;
+}
+.category-chart-fill{
+ height:100%;
+ background:linear-gradient(90deg,#087d49,#36bd7d);
+ border-radius:20px;
+ min-width:0;
+}
+.top-category{
+ background:#eaf6ee;
+ border:1px solid #b9dfc6;
+ border-radius:12px;
+ padding:13px;
+ margin-bottom:15px;
+ color:#087d49;
+ font-weight:bold;
+}
 @media(max-width:500px){
  header h2{font-size:19px}
  .stats{grid-template-columns:1fr 1fr}
@@ -156,7 +215,7 @@ if ("serviceWorker" in navigator) {
 
 <div id="panel" class="hidden">
 
- <!-- ژمارەکانی داشبۆرد -->
+ <!-- ئاماری داشبۆرد -->
  <div class="stats">
   <div class="stat">کۆی کاڵاکان<b id="productCount">0</b></div>
   <div class="stat">کۆی پۆلەکان<b id="categoryCount">0</b></div>
@@ -166,6 +225,21 @@ if ("serviceWorker" in navigator) {
   <div class="stat">نێردراوەکان<b id="shippedCount">0</b></div>
   <div class="stat">گەیشتووەکان<b id="deliveredCount">0</b></div>
   <div class="stat">هەڵوەشێنراوەکان<b id="cancelledCount">0</b></div>
+ </div>
+
+ <!-- نەخشەی داواکاریی پۆلەکان -->
+ <div class="card" style="margin-top:16px">
+  <h3>📊 نەخشەی داواکاریی پۆلەکان</h3>
+  <div id="topCategory" class="top-category">
+   چاوەڕێی بارکردنی ئامار...
+  </div>
+  <div id="categoryOrderChart">
+   <div class="empty">بارکردن...</div>
+  </div>
+  <p class="hint">
+   ژمارەی داواکارییەکان بەپێی پۆلی کاڵاکان.
+   داواکاریی هەڵوەشێنراوەکان لە ئامارەکەدا نییە.
+  </p>
  </div>
 
  <!-- داهات -->
@@ -195,7 +269,6 @@ if ("serviceWorker" in navigator) {
 
  <!-- کاڵاکان -->
  <section id="products" class="section active">
-
   <div class="card">
    <h3 id="productFormTitle">➕ زیادکردنی کاڵای نوێ</h3>
 
@@ -245,7 +318,7 @@ if ("serviceWorker" in navigator) {
   </div>
 
   <div class="card">
-   <h3>📦 لیستی کاڵاکان</h3>
+   <h3>📦 لیستی کاڵاکان بە پۆل</h3>
    <div id="prodList">
     <div class="empty">بارکردن...</div>
    </div>
@@ -493,13 +566,14 @@ document.querySelectorAll(".tab[data-tab]").forEach(btn=>{
  };
 });
 
+/* بارکردنی زانیاری */
+
 async function refreshAll(){
  try{
-  await Promise.all([
-   loadCategories(),
-   loadProducts(),
-   loadOrders()
-  ]);
+  // پۆلەکان پێش کاڵاکان بار دەکرێن
+  await loadCategories();
+  await loadProducts();
+  await loadOrders();
  }catch(e){
   alert("هەڵە لە بارکردنی زانیاری: "+e.message);
  }
@@ -546,6 +620,12 @@ async function loadCategories(){
  }
 
  $("categoryCount").textContent=categories.length;
+
+ // دوای نوێکردنەوەی پۆلەکان، کاڵاکانیش بە پۆل ڕێکدەخرێن
+ if(products.length){
+  renderProducts();
+ }
+ updateCategoryAnalytics();
 }
 
 $("addCatBtn").onclick=async()=>{
@@ -594,6 +674,7 @@ async function loadProducts(){
 
  renderProducts();
  $("productCount").textContent=products.length;
+ updateCategoryAnalytics();
 }
 
 function getProductImages(p){
@@ -602,6 +683,8 @@ function getProductImages(p){
  }
  return p.image?[p.image]:[];
 }
+
+/* پیشاندانی کاڵاکان بە پۆلی جیاواز */
 
 function renderProducts(){
  const box=$("prodList");
@@ -612,43 +695,81 @@ function renderProducts(){
   return;
  }
 
+ const groups={};
+
+ categories.forEach(c=>{
+  groups[c.name]=[];
+ });
+
  products.forEach(p=>{
-  const images=getProductImages(p);
+  const category=p.category||"بێ پۆل";
 
-  const gallery=images.slice(0,7).map(url=>
-   `<img src="${safe(url)}" alt="">`
-  ).join("");
+  if(!groups[category]){
+   groups[category]=[];
+  }
 
-  const div=document.createElement("div");
-  div.className="item";
+  groups[category].push(p);
+ });
 
-  div.innerHTML=`
-   <div class="item-top">
-    <img src="${safe(images[0]||"https://placehold.co/100")}" alt="">
-    <div class="item-info">
-     <strong>${safe(p.name)}</strong>
-     <small>${safe(p.category||"")} | ${money(p.price)}</small>
-     <small>${p.inStock===false?"بەردەست نییە":"بەردەستە"}</small>
-     <small>${images.length} وێنە</small>
-    </div>
+ Object.entries(groups).forEach(([category,list])=>{
+  const section=document.createElement("div");
+  section.className="category-product-group";
+
+  section.innerHTML=`
+   <div class="category-product-heading">
+    <strong>📦 ${safe(category)}</strong>
+    <span>${list.length} کاڵا</span>
    </div>
+  `;
 
-   ${images.length>1?
-    `<div class="product-gallery">${gallery}</div>`:""}
+  if(!list.length){
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="هیچ کاڵایەک لەم پۆلەدا نییە.";
+   section.appendChild(empty);
+  }
 
-   ${p.description?
-    `<small>${safe(p.description)}</small>`:""}
+  list.forEach(p=>{
+   const images=getProductImages(p);
 
-   <div class="actions">
-    <button class="edit">دەستکاری</button>
-    <button class="delete">سڕینەوە</button>
-   </div>`;
+   const gallery=images.slice(0,7).map(url=>
+    `<img src="${safe(url)}" alt="">`
+   ).join("");
 
-  const buttons=div.querySelectorAll("button");
-  buttons[0].onclick=()=>editProduct(p.id);
-  buttons[1].onclick=()=>deleteProduct(p.id);
+   const div=document.createElement("div");
+   div.className="item";
 
-  box.appendChild(div);
+   div.innerHTML=`
+    <div class="item-top">
+     <img src="${safe(images[0]||"https://placehold.co/100")}" alt="">
+     <div class="item-info">
+      <strong>${safe(p.name)}</strong>
+      <small>${safe(p.category||"بێ پۆل")} | ${money(p.price)}</small>
+      <small>${p.inStock===false?"بەردەست نییە":"بەردەستە"}</small>
+      <small>${images.length} وێنە</small>
+     </div>
+    </div>
+
+    ${images.length>1?
+     `<div class="product-gallery">${gallery}</div>`:""}
+
+    ${p.description?
+     `<small>${safe(p.description)}</small>`:""}
+
+    <div class="actions">
+     <button class="edit">دەستکاری</button>
+     <button class="delete">سڕینەوە</button>
+    </div>
+   `;
+
+   const buttons=div.querySelectorAll("button");
+   buttons[0].onclick=()=>editProduct(p.id);
+   buttons[1].onclick=()=>deleteProduct(p.id);
+
+   section.appendChild(div);
+  });
+
+  box.appendChild(section);
  });
 }
 
@@ -703,6 +824,8 @@ function renderImagePreviews(){
   box.appendChild(div);
   img.onload=()=>URL.revokeObjectURL(url);
  });
+
+ updateExistingImageCount();
 }
 
 function renderExistingImages(){
@@ -899,6 +1022,102 @@ async function deleteProduct(id){
  }
 }
 
+/* ئاماری داواکاریی پۆلەکان */
+
+function updateCategoryAnalytics(){
+
+ const stats={};
+
+ categories.forEach(c=>{
+  stats[c.name]=0;
+ });
+
+ stats["بێ پۆل"]=0;
+
+ ordersCache.forEach(order=>{
+
+  if(order.status==="cancelled")return;
+
+  const items=Array.isArray(order.items)?order.items:[];
+  const countedCategories=new Set();
+
+  items.forEach(item=>{
+
+   let product=null;
+
+   if(item.productId){
+    product=products.find(p=>p.id===item.productId);
+   }
+
+   if(!product&&item.name){
+    product=products.find(p=>p.name===item.name);
+   }
+
+   const category=
+    product?.category ||
+    item.category ||
+    "بێ پۆل";
+
+   countedCategories.add(category);
+  });
+
+  countedCategories.forEach(category=>{
+   if(stats[category]===undefined){
+    stats[category]=0;
+   }
+   stats[category]++;
+  });
+ });
+
+ const sorted=Object.entries(stats)
+  .sort((a,b)=>b[1]-a[1]);
+
+ const chart=$("categoryOrderChart");
+ const top=$("topCategory");
+
+ chart.innerHTML="";
+
+ const max=sorted.length?
+  Math.max(...sorted.map(x=>x[1])):0;
+
+ if(!max){
+  top.textContent="هێشتا هیچ داواکارییەکی تۆمار نەکراوە.";
+ }else{
+  const first=sorted.find(x=>x[1]>0);
+
+  top.textContent=
+   "🏆 زۆرترین داواکاری: "+
+   first[0]+" — "+first[1]+" داواکاری";
+ }
+
+ if(!sorted.length){
+  chart.innerHTML=
+   '<div class="empty">هیچ پۆلێک نییە.</div>';
+  return;
+ }
+
+ sorted.forEach(([category,count])=>{
+
+  const percentage=max?(count/max)*100:0;
+
+  const row=document.createElement("div");
+  row.className="category-chart-row";
+
+  row.innerHTML=`
+   <div class="category-chart-label">
+    <strong>${safe(category)}</strong>
+    <span>${count} داواکاری</span>
+   </div>
+   <div class="category-chart-track">
+    <div class="category-chart-fill"
+     style="width:${percentage}%"></div>
+   </div>
+  `;
+
+  chart.appendChild(row);
+ });
+}
+
 /* داواکاری و داهات */
 
 function getOrderDate(order){
@@ -998,6 +1217,7 @@ async function loadOrders(){
 
   updateOrderStats();
   updateIncome();
+  updateCategoryAnalytics();
   renderOrders();
 
  }catch(e){
