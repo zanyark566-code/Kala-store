@@ -146,17 +146,19 @@ label {
 }
 
 /* Horizontal products list */
-.products-horizontal {
- display:flex;
- flex-direction:row;
- flex-wrap:nowrap;
- gap:12px;
- overflow-x:auto;
- overflow-y:hidden;
- padding:8px 2px 14px;
- scroll-snap-type:x mandatory;
- -webkit-overflow-scrolling:touch;
- scrollbar-width:thin;
+.products-horizontal,
+#prodList .category-product-group > .products-horizontal,
+#categoryProducts .category-products-panel > .products-horizontal {
+ display:flex !important;
+ flex-direction:row !important;
+ flex-wrap:nowrap !important;
+ gap:12px !important;
+ overflow-x:auto !important;
+ overflow-y:hidden !important;
+ padding:8px 2px 14px !important;
+ scroll-snap-type:x mandatory !important;
+ -webkit-overflow-scrolling:touch !important;
+ scrollbar-width:thin !important;
 }
 
 .products-horizontal::-webkit-scrollbar {
@@ -168,10 +170,12 @@ label {
  border-radius:10px;
 }
 
-.products-horizontal .item {
- flex:0 0 290px;
- max-width:290px;
- margin:0;
+.products-horizontal .item,
+#prodList .products-horizontal > .item,
+#categoryProducts .products-horizontal > .item {
+ flex:0 0 270px !important;
+ max-width:270px !important;
+ margin:0 !important;
  scroll-snap-align:start;
  display:flex;
  flex-direction:column;
@@ -555,9 +559,11 @@ label {
   grid-template-columns:repeat(2,1fr);
  }
 
- .products-horizontal .item {
-  flex:0 0 260px;
-  max-width:260px;
+ .products-horizontal .item,
+ #prodList .products-horizontal > .item,
+ #categoryProducts .products-horizontal > .item {
+  flex:0 0 250px !important;
+  max-width:250px !important;
  }
 
  #catList {
@@ -579,7 +585,7 @@ label {
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register(
-   "/Kala-store/admin/admin-sw.js",
+   "/Kala-store/admin/admin-sw.js?v=20261225",
    {scope:"/Kala-store/admin/"}
   ).catch(console.error);
  });
@@ -1904,3 +1910,394 @@ function resetProductForm(){
 
  $("cancelEdit").classList.add("hidden");
 
+ showMessage("prodMsg","");
+}
+
+
+$("cancelEdit").onclick=resetProductForm;
+
+
+async function deleteProduct(id){
+
+ if(!hasPermission("delete_products")){
+  return alert("مۆڵەتی سڕینەوەی کاڵات نییە.");
+ }
+
+ if(!confirm("دڵنیایت لە سڕینەوەی ئەم کاڵایە؟"))return;
+
+ try{
+
+  await deleteDoc(doc(db,"products",id));
+
+  await loadProducts();
+
+ }catch(e){
+
+  showMessage("prodMsg","هەڵە لە سڕینەوە: "+e.message);
+ }
+}
+
+
+/* Category analytics */
+
+function updateCategoryAnalytics(){
+
+ if(!$("categoryOrderChart"))return;
+
+ if(!hasPermission("view_reports")&&!hasPermission("view_top_products"))return;
+
+ const stats={};
+
+ categories.forEach(c=>stats[c.name]=0);
+
+ stats["بێ پۆل"]=0;
+
+ ordersCache.forEach(order=>{
+
+  if(order.status==="cancelled")return;
+
+  const items=Array.isArray(order.items)?order.items:[];
+
+  const counted=new Set();
+
+  items.forEach(item=>{
+
+   let product=item.productId?
+    products.find(p=>p.id===item.productId):null;
+
+   if(!product&&item.name){
+    product=products.find(p=>p.name===item.name);
+   }
+
+   counted.add(product?.category||item.category||"بێ پۆل");
+  });
+
+  counted.forEach(cat=>{
+
+   if(stats[cat]===undefined){
+    stats[cat]=0;
+   }
+
+   stats[cat]++;
+  });
+ });
+
+ const sorted=Object.entries(stats).sort((a,b)=>b[1]-a[1]);
+
+ const max=sorted.length?Math.max(...sorted.map(x=>x[1])):0;
+
+ const top=sorted.find(x=>x[1]>0);
+
+ $("topCategory").textContent=top?
+  "🏆 زۆرترین داواکاری: "+top[0]+" — "+top[1]+" داواکاری":
+  "هێشتا هیچ داواکارییەکی تۆمار نەکراوە.";
+
+ const chart=$("categoryOrderChart");
+
+ chart.innerHTML="";
+
+ if(!sorted.length){
+
+  chart.innerHTML='<div class="empty">هیچ پۆلێک نییە.</div>';
+
+  return;
+ }
+
+ sorted.forEach(([cat,count])=>{
+
+  const row=document.createElement("div");
+
+  row.className="category-chart-row";
+
+  const width=max?(count/max)*100:0;
+
+  row.innerHTML=`
+   <div class="category-chart-label">
+    <strong>${safe(cat)}</strong>
+    <span>${count} داواکاری</span>
+   </div>
+
+   <div class="category-chart-track">
+    <div class="category-chart-fill" style="width:${width}%"></div>
+   </div>
+  `;
+
+  chart.appendChild(row);
+ });
+}
+
+
+/* Orders and revenue */
+
+function getOrderDate(order){
+
+ const value=order.deliveredAt||order.createdAt;
+
+ if(!value)return null;
+
+ if(typeof value.toDate==="function"){
+  return value.toDate();
+ }
+
+ if(value.seconds){
+  return new Date(value.seconds*1000);
+ }
+
+ const date=new Date(value);
+
+ return isNaN(date.getTime())?null:date;
+}
+
+
+function updateOrderStats(){
+
+ const counts={
+  pending:0,
+  confirmed:0,
+  shipped:0,
+  delivered:0,
+  cancelled:0
+ };
+
+ ordersCache.forEach(o=>{
+  if(counts[o.status]!==undefined){
+   counts[o.status]++;
+  }
+ });
+
+ $("orderCount").textContent=ordersCache.length;
+
+ Object.entries(counts).forEach(([k,v])=>{
+  $(k+"Count").textContent=v;
+ });
+}
+
+
+function updateIncome(){
+
+ if(!hasPermission("view_revenue"))return;
+
+ const period=$("incomePeriod").value;
+
+ const now=new Date();
+
+ const start=new Date(now);
+
+ if(period==="day"){
+  start.setHours(0,0,0,0);
+ }
+
+ if(period==="week"){
+
+  const day=(now.getDay()+6)%7;
+
+  start.setDate(now.getDate()-day);
+
+  start.setHours(0,0,0,0);
+ }
+
+ if(period==="month"){
+
+  start.setDate(1);
+
+  start.setHours(0,0,0,0);
+ }
+
+ let total=0;
+
+ ordersCache.forEach(o=>{
+
+  if(o.status!=="delivered")return;
+
+  const date=getOrderDate(o);
+
+  if(date&&date>=start&&date<=now){
+   total+=Number(o.total)||0;
+  }
+ });
+
+ $("incomeTotal").textContent=money(total);
+}
+
+
+$("incomePeriod").onchange=updateIncome;
+
+
+async function loadOrders(){
+
+ if(!canReadOrders())return;
+
+ const box=$("orderList");
+
+ box.innerHTML='<div class="empty">بارکردنی داواکارییەکان...</div>';
+
+ try{
+
+  const snap=await getDocs(collection(db,"orders"));
+
+  ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  ordersCache.sort((a,b)=>
+   (getOrderDate(b)?.getTime()||0)-
+   (getOrderDate(a)?.getTime()||0)
+  );
+
+  updateOrderStats();
+  updateIncome();
+  updateCategoryAnalytics();
+
+  if(hasPermission("view_orders")||hasPermission("manage_orders")){
+   renderOrders();
+  }
+
+ }catch(e){
+
+  box.innerHTML=
+   '<div class="empty">نەتوانرا داواکارییەکان بخوێندرێنەوە: '+
+   safe(e.message)+'</div>';
+ }
+}
+
+
+function renderOrders(){
+
+ const box=$("orderList");
+
+ box.innerHTML="";
+
+ if(!hasPermission("view_orders")&&!hasPermission("manage_orders")){
+
+  box.innerHTML=
+   '<div class="empty">مۆڵەتی بینینی داواکارییەکانت نییە.</div>';
+
+  return;
+ }
+
+ const filtered=ordersCache.filter(o=>
+  activeOrderFilter==="all"||o.status===activeOrderFilter
+ );
+
+ if(!filtered.length){
+
+  box.innerHTML=
+   '<div class="empty">هیچ داواکارییەک لەم بەشەدا نییە.</div>';
+
+  return;
+ }
+
+ const statuses=[
+  ["pending","چاوەڕوان"],
+  ["confirmed","پەسەندکرا"],
+  ["shipped","نێردرا"],
+  ["delivered","گەیشت"],
+  ["cancelled","هەڵوەشێنراوە"]
+ ];
+
+ filtered.forEach(o=>{
+
+  const div=document.createElement("div");
+
+  div.className="item";
+
+  const items=Array.isArray(o.items)?o.items:[];
+
+  const itemText=items.map(i=>
+   `${safe(i.name)} × ${Number(i.quantity)||1}`
+  ).join("<br>");
+
+  const date=getOrderDate(o);
+
+  const dateText=date?
+   date.toLocaleString("ckb-IQ"):
+   "بەروار نییە";
+
+  const canChange=hasPermission("manage_orders");
+
+  div.innerHTML=`
+   <strong>داواکاری: ${safe(o.id)}</strong>
+
+   <p>کڕیار: ${safe(o.customerName)}</p>
+   <p>مۆبایل: ${safe(o.phone)}</p>
+   <p>ناونیشان: ${safe(o.address)}</p>
+   <p>بەروار: ${safe(dateText)}</p>
+   <p>کاڵاکان:<br>${itemText}</p>
+
+   <strong>کۆی گشتی: ${money(o.total)}</strong>
+
+   <div class="order-status">
+    <label>دۆخی داواکاری</label>
+
+    <select class="statusSelect" ${canChange?"":"disabled"}>
+     ${statuses.map(s=>
+      `<option value="${s[0]}" ${o.status===s[0]?"selected":""}>${s[1]}</option>`
+     ).join("")}
+    </select>
+   </div>
+
+   ${canChange?
+    '<button class="saveStatus" style="width:100%">پاشەکەوتکردنی دۆخ</button>':
+    '<p class="hint">تەنها مافی بینینی ئەم داواکارییە هەتە.</p>'
+   }
+  `;
+
+  const save=div.querySelector(".saveStatus");
+
+  if(save){
+
+   save.onclick=async()=>{
+
+    const status=div.querySelector(".statusSelect").value;
+
+    save.disabled=true;
+
+    try{
+
+     const updateData={status};
+
+     if(status==="delivered"){
+      updateData.deliveredAt=serverTimestamp();
+     }
+
+     await updateDoc(doc(db,"orders",o.id),updateData);
+
+     await loadOrders();
+
+     alert("دۆخی داواکاری نوێکرایەوە.");
+
+    }catch(e){
+
+     alert("هەڵە لە گۆڕینی دۆخ: "+e.message);
+
+     save.disabled=false;
+    }
+   };
+  }
+
+  box.appendChild(div);
+ });
+}
+
+
+/* Order filters */
+
+document.querySelectorAll(".orderFilter").forEach(btn=>{
+
+ btn.onclick=()=>{
+
+  document.querySelectorAll(".orderFilter").forEach(b=>b.classList.remove("active"));
+
+  btn.classList.add("active");
+
+  activeOrderFilter=btn.dataset.status;
+
+  renderOrders();
+ };
+});
+
+
+$("refreshOrders").onclick=loadOrders;
+
+</script>
+
+</body>
+</html>
