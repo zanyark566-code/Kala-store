@@ -436,23 +436,25 @@ label {
 }
 
 /* =====================================
-   KALA CATEGORY HORIZONTAL FIX
+   KALA CATEGORY HORIZONTAL GRID FIX
    ===================================== */
 
-#catList,
-#categories #catList {
- display:flex !important;
- flex-direction:row !important;
- flex-wrap:nowrap !important;
- align-items:stretch !important;
- justify-content:flex-start !important;
+#catList {
+ display:grid !important;
+
+ grid-auto-flow:column !important;
+ grid-auto-columns:max-content !important;
+ grid-template-rows:68px !important;
+
+ justify-content:start !important;
+ align-items:center !important;
  gap:12px !important;
 
  width:100% !important;
  max-width:100% !important;
  min-width:0 !important;
 
- overflow-x:scroll !important;
+ overflow-x:auto !important;
  overflow-y:hidden !important;
 
  direction:rtl !important;
@@ -466,23 +468,19 @@ label {
  scroll-snap-type:x proximity !important;
 }
 
-#catList > button,
-#categories #catList > button,
-#catList > .category-chip {
+#catList > button.category-chip {
  display:inline-flex !important;
 
- flex:0 0 auto !important;
- flex-shrink:0 !important;
-
+ flex:none !important;
  width:auto !important;
- min-width:145px !important;
+ min-width:150px !important;
  max-width:none !important;
 
- height:66px !important;
- min-height:66px !important;
+ height:68px !important;
+ min-height:68px !important;
 
  margin:0 !important;
- padding:18px 25px !important;
+ padding:15px 24px !important;
 
  align-items:center !important;
  justify-content:center !important;
@@ -490,11 +488,11 @@ label {
  white-space:nowrap !important;
  text-align:center !important;
 
- font-size:18px !important;
+ font-size:17px !important;
  font-weight:bold !important;
 
- border-radius:15px !important;
  border:2px solid #dce9e0 !important;
+ border-radius:15px !important;
 
  background:#eaf6ee !important;
  color:#087d49 !important;
@@ -503,16 +501,14 @@ label {
  transition:all .2s ease;
 }
 
-#catList > button.active,
-#categories #catList > button.active,
-#catList > .category-chip.active {
+#catList > button.category-chip.active {
  background:#087d49 !important;
  color:#fff !important;
  border-color:#087d49 !important;
  box-shadow:0 4px 12px #087d4930 !important;
 }
 
-#catList > button:active {
+#catList > button.category-chip:active {
  transform:scale(.97);
 }
 
@@ -539,13 +535,17 @@ label {
   grid-template-columns:repeat(2,1fr);
  }
 
- #catList > button,
- #categories #catList > button {
-  min-width:150px !important;
-  height:68px !important;
-  min-height:68px !important;
-  font-size:18px !important;
-  padding:18px 25px !important;
+ #catList {
+  grid-template-rows:65px !important;
+  grid-auto-columns:max-content !important;
+ }
+
+ #catList > button.category-chip {
+  min-width:145px !important;
+  height:65px !important;
+  min-height:65px !important;
+  font-size:16px !important;
+  padding:15px 20px !important;
  }
 }
 </style>
@@ -1206,7 +1206,7 @@ async function loadCategories(){
 }
 
 
-/* Horizontal category buttons */
+/* Horizontal category buttons - GRID VERSION */
 
 function renderCategoryButtons(){
 
@@ -1214,13 +1214,12 @@ function renderCategoryButtons(){
 
  box.innerHTML="";
 
- /* جێگیرکردنی شێوازی ئاسۆیی لە خودی JavaScript */
-
- box.style.setProperty("display","flex","important");
- box.style.setProperty("flex-direction","row","important");
- box.style.setProperty("flex-wrap","nowrap","important");
- box.style.setProperty("align-items","stretch","important");
- box.style.setProperty("justify-content","flex-start","important");
+ box.style.setProperty("display","grid","important");
+ box.style.setProperty("grid-auto-flow","column","important");
+ box.style.setProperty("grid-auto-columns","max-content","important");
+ box.style.setProperty("grid-template-rows","68px","important");
+ box.style.setProperty("justify-content","start","important");
+ box.style.setProperty("align-items","center","important");
  box.style.setProperty("gap","12px","important");
  box.style.setProperty("width","100%","important");
  box.style.setProperty("max-width","100%","important");
@@ -1231,7 +1230,6 @@ function renderCategoryButtons(){
  box.style.setProperty("white-space","nowrap","important");
  box.style.setProperty("padding","12px 5px 18px","important");
  box.style.setProperty("margin","10px 0","important");
- box.style.setProperty("-webkit-overflow-scrolling","touch");
 
  if(!hasPermission("manage_categories"))return;
 
@@ -1256,23 +1254,20 @@ function renderCategoryButtons(){
 
   b.textContent=c.name;
 
-  /* ڕێگری لە ستوونیبوونی هەر دوگمەیەک */
-
   b.style.setProperty("display","inline-flex","important");
-  b.style.setProperty("flex","0 0 auto","important");
-  b.style.setProperty("flex-shrink","0","important");
+  b.style.setProperty("flex","none","important");
   b.style.setProperty("width","auto","important");
   b.style.setProperty("min-width","150px","important");
   b.style.setProperty("max-width","none","important");
   b.style.setProperty("height","68px","important");
   b.style.setProperty("min-height","68px","important");
   b.style.setProperty("margin","0","important");
-  b.style.setProperty("padding","18px 25px","important");
+  b.style.setProperty("padding","15px 24px","important");
   b.style.setProperty("align-items","center","important");
   b.style.setProperty("justify-content","center","important");
   b.style.setProperty("white-space","nowrap","important");
   b.style.setProperty("text-align","center","important");
-  b.style.setProperty("font-size","18px","important");
+  b.style.setProperty("font-size","17px","important");
   b.style.setProperty("font-weight","bold","important");
   b.style.setProperty("border-radius","15px","important");
 
