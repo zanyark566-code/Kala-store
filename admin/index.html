@@ -435,15 +435,16 @@ label {
  margin-top:10px;
 }
 
-/* =================================
+/* =====================================
    KALA CATEGORY HORIZONTAL FIX
-   ================================= */
+   ===================================== */
 
+#catList,
 #categories #catList {
  display:flex !important;
  flex-direction:row !important;
  flex-wrap:nowrap !important;
- align-items:center !important;
+ align-items:stretch !important;
  justify-content:flex-start !important;
  gap:12px !important;
 
@@ -451,7 +452,7 @@ label {
  max-width:100% !important;
  min-width:0 !important;
 
- overflow-x:auto !important;
+ overflow-x:scroll !important;
  overflow-y:hidden !important;
 
  direction:rtl !important;
@@ -462,24 +463,26 @@ label {
 
  -webkit-overflow-scrolling:touch !important;
  scrollbar-width:thin !important;
- scroll-snap-type:x proximity;
+ scroll-snap-type:x proximity !important;
 }
 
-#categories #catList > button.category-chip {
+#catList > button,
+#categories #catList > button,
+#catList > .category-chip {
  display:inline-flex !important;
 
  flex:0 0 auto !important;
  flex-shrink:0 !important;
 
  width:auto !important;
- min-width:135px !important;
+ min-width:145px !important;
  max-width:none !important;
 
- height:62px !important;
- min-height:62px !important;
+ height:66px !important;
+ min-height:66px !important;
 
  margin:0 !important;
- padding:12px 22px !important;
+ padding:18px 25px !important;
 
  align-items:center !important;
  justify-content:center !important;
@@ -487,7 +490,7 @@ label {
  white-space:nowrap !important;
  text-align:center !important;
 
- font-size:17px !important;
+ font-size:18px !important;
  font-weight:bold !important;
 
  border-radius:15px !important;
@@ -500,27 +503,30 @@ label {
  transition:all .2s ease;
 }
 
-#categories #catList > button.category-chip.active {
+#catList > button.active,
+#categories #catList > button.active,
+#catList > .category-chip.active {
  background:#087d49 !important;
  color:#fff !important;
  border-color:#087d49 !important;
  box-shadow:0 4px 12px #087d4930 !important;
 }
 
-#categories #catList > button.category-chip:active {
+#catList > button:active {
  transform:scale(.97);
 }
 
-#categories #catList::-webkit-scrollbar {
+#catList::-webkit-scrollbar {
  height:5px;
 }
 
-#categories #catList::-webkit-scrollbar-thumb {
+#catList::-webkit-scrollbar-thumb {
  background:#087d49;
  border-radius:10px;
 }
 
 @media(max-width:500px) {
+
  header h2 {
   font-size:19px;
  }
@@ -533,10 +539,11 @@ label {
   grid-template-columns:repeat(2,1fr);
  }
 
- #categories #catList > button.category-chip {
-  min-width:145px !important;
-  height:66px !important;
-  min-height:66px !important;
+ #catList > button,
+ #categories #catList > button {
+  min-width:150px !important;
+  height:68px !important;
+  min-height:68px !important;
   font-size:18px !important;
   padding:18px 25px !important;
  }
@@ -1207,6 +1214,25 @@ function renderCategoryButtons(){
 
  box.innerHTML="";
 
+ /* جێگیرکردنی شێوازی ئاسۆیی لە خودی JavaScript */
+
+ box.style.setProperty("display","flex","important");
+ box.style.setProperty("flex-direction","row","important");
+ box.style.setProperty("flex-wrap","nowrap","important");
+ box.style.setProperty("align-items","stretch","important");
+ box.style.setProperty("justify-content","flex-start","important");
+ box.style.setProperty("gap","12px","important");
+ box.style.setProperty("width","100%","important");
+ box.style.setProperty("max-width","100%","important");
+ box.style.setProperty("min-width","0","important");
+ box.style.setProperty("overflow-x","auto","important");
+ box.style.setProperty("overflow-y","hidden","important");
+ box.style.setProperty("direction","rtl","important");
+ box.style.setProperty("white-space","nowrap","important");
+ box.style.setProperty("padding","12px 5px 18px","important");
+ box.style.setProperty("margin","10px 0","important");
+ box.style.setProperty("-webkit-overflow-scrolling","touch");
+
  if(!hasPermission("manage_categories"))return;
 
  if(!categories.length){
@@ -1229,6 +1255,26 @@ function renderCategoryButtons(){
    (activeCategoryName===c.name?" active":"");
 
   b.textContent=c.name;
+
+  /* ڕێگری لە ستوونیبوونی هەر دوگمەیەک */
+
+  b.style.setProperty("display","inline-flex","important");
+  b.style.setProperty("flex","0 0 auto","important");
+  b.style.setProperty("flex-shrink","0","important");
+  b.style.setProperty("width","auto","important");
+  b.style.setProperty("min-width","150px","important");
+  b.style.setProperty("max-width","none","important");
+  b.style.setProperty("height","68px","important");
+  b.style.setProperty("min-height","68px","important");
+  b.style.setProperty("margin","0","important");
+  b.style.setProperty("padding","18px 25px","important");
+  b.style.setProperty("align-items","center","important");
+  b.style.setProperty("justify-content","center","important");
+  b.style.setProperty("white-space","nowrap","important");
+  b.style.setProperty("text-align","center","important");
+  b.style.setProperty("font-size","18px","important");
+  b.style.setProperty("font-weight","bold","important");
+  b.style.setProperty("border-radius","15px","important");
 
   b.onclick=()=>{
 
