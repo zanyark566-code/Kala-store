@@ -1,5 +1,6 @@
+
 {
-  "id": "/Kala-store/shopping-app",
+  "id": "/Kala-store/",
   "name": "KALA - کڕین و فرۆشتن",
   "short_name": "KALA",
   "start_url": "/Kala-store/",
@@ -7,16 +8,16 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#078b50",
-  "lang": "ku",
+  "lang": "ckb",
   "dir": "rtl",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "/Kala-store/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "/Kala-store/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
