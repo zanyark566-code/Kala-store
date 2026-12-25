@@ -7,33 +7,73 @@
 <meta name="theme-color" content="#087d49">
 <title>KALA Manager</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f4;color:#20352a;font-family:Tahoma,Arial,sans-serif;padding:15px}
-.container{max-width:600px;margin:30px auto;background:white;padding:22px;border-radius:16px;box-shadow:0 5px 25px #0001}
+body{
+ margin:0;background:#f3f7f4;color:#20352a;
+ font-family:Tahoma,Arial,sans-serif;padding:15px
+}
+.container{
+ max-width:650px;margin:25px auto;background:white;
+ padding:22px;border-radius:16px;
+ box-shadow:0 5px 25px #0001
+}
 h2,h3{text-align:center;color:#087d49}
-input,select,button{width:100%;padding:13px;margin-top:10px;border-radius:9px;font-size:15px}
-input,select{border:1px solid #ccd8cf;background:white}
-button{background:#087d49;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
+input,select,button{
+ width:100%;padding:13px;margin-top:10px;
+ border-radius:9px;font-size:15px
+}
+input,select{
+ border:1px solid #ccd8cf;background:white
+}
+button{
+ background:#087d49;color:white;border:0;
+ font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.6;cursor:not-allowed}
 .secondary{background:#52645a}
 .danger{background:#b3261e}
-#dashboard,#adminSection,#recoverySection{display:none}
-#message,.msg{margin-top:12px;line-height:1.8;overflow-wrap:anywhere;color:#b3261e}
-.info,.panel{background:#eaf8f0;padding:15px;border-radius:10px;margin-top:15px;line-height:2}
+#dashboard,#recoverySection{display:none}
+#message,.msg{
+ margin-top:12px;line-height:1.8;
+ overflow-wrap:anywhere;color:#b3261e
+}
+.success{color:#087d49!important}
+.info,.panel{
+ background:#eaf8f0;padding:15px;
+ border-radius:10px;margin-top:15px;line-height:2
+}
 .panel{background:#f7faf8;border:1px solid #e1eae4}
-.admin-card{border:1px solid #dce7df;border-radius:10px;padding:13px;margin-top:12px;background:#fff}
+.admin-card{
+ border:1px solid #dce7df;border-radius:10px;
+ padding:14px;margin-top:12px;background:#fff
+}
 .admin-card button{margin-top:7px}
-.perms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.perms label{font-size:13px;display:flex;align-items:center;gap:6px}
+.perms{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:9px;margin-top:10px
+}
+.perms label{
+ font-size:13px;display:flex;
+ align-items:center;gap:6px
+}
 .perms input{width:auto;margin:0}
-small{color:#617267}
+small{color:#617267;overflow-wrap:anywhere}
 hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
+.link-box{
+ background:#fff8e6;border:1px solid #ead9a5;
+ border-radius:10px;padding:12px;margin-top:12px;
+ overflow-wrap:anywhere;line-height:1.8
+}
+.link-box a{color:#087d49;word-break:break-all}
+.status{font-size:13px;color:#617267}
 </style>
 </head>
-<body>
 
+<body>
 <div class="container">
+
 <h2>KALA Manager</h2>
 
 <div id="login">
@@ -41,49 +81,61 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 <input id="email" type="email" placeholder="ئیمەیڵ">
 <input id="password" type="password" placeholder="پاسۆرد">
 <button id="loginBtn" onclick="login()">چوونەژوورەوە</button>
-<button type="button" class="secondary" onclick="resetPassword()">داواکردنی پاسۆردی نوێ</button>
+<button class="secondary" onclick="resetPassword()">
+داواکردنی پاسۆردی نوێی Manager
+</button>
 </div>
 
-<!-- بەشی گۆڕینی پاسۆرد -->
 <div id="recoverySection">
 <h3>دانانی پاسۆردی نوێ</h3>
-<p>تکایە پاسۆردێکی نوێ بۆ ئەکاونتەکەت دابنێ.</p>
 <input id="newPassword" type="password" placeholder="پاسۆردی نوێ">
-<input id="confirmPassword" type="password" placeholder="دووبارە پاسۆردەکە بنووسە">
-<button id="updatePasswordBtn" onclick="updatePassword()">پاشەکەوتکردنی پاسۆرد</button>
+<input id="confirmPassword" type="password" placeholder="دووبارە پاسۆردەکە">
+<button id="updatePasswordBtn" onclick="updatePassword()">
+پاشەکەوتکردنی پاسۆرد
+</button>
 </div>
 
 <div id="dashboard">
 <h3>بەخێربێیت</h3>
 <div class="info" id="account"></div>
 
-<div id="adminSection">
+<div id="adminSection" style="display:none">
+
 <hr>
 <h3>بەڕێوەبردنی ئەدمینەکان</h3>
 
 <div class="panel">
 <h3>زیادکردنی ئەدمینی نوێ</h3>
-<input id="newEmail" type="email" placeholder="ئیمەیڵی ئەدمینی نوێ">
+
+<input id="newEmail" type="email" placeholder="ئیمەیڵی ئەدمین">
+
 <label>ڕۆڵ</label>
 <select id="newRole">
 <option value="admin">Admin</option>
 <option value="manager">Manager</option>
 </select>
+
 <p>مۆڵەتەکان</p>
-<div class="perms">
+<div class="perms" id="newPermissions">
 <label><input type="checkbox" value="view_orders" checked> بینینی داواکاری</label>
 <label><input type="checkbox" value="manage_orders"> بەڕێوەبردنی داواکاری</label>
 <label><input type="checkbox" value="view_reports"> بینینی ڕاپۆرت</label>
 <label><input type="checkbox" value="view_activity"> چاودێری چالاکی</label>
 <label><input type="checkbox" value="manage_admins"> بەڕێوەبردنی ئەدمین</label>
 </div>
-<button id="inviteBtn" onclick="inviteAdmin()">ناردنی بانگهێشت</button>
+
+<button id="inviteBtn" onclick="inviteAdmin()">
+دروستکردنی ئەکاونت و بانگهێشت
+</button>
 <div id="inviteMessage" class="msg"></div>
+<div id="passwordLinkBox"></div>
 </div>
 
 <div class="panel">
 <h3>لیستی ئەدمینەکان</h3>
-<button class="secondary" onclick="loadAdmins()">نوێکردنەوەی لیست</button>
+<button class="secondary" onclick="loadAdmins()">
+نوێکردنەوەی لیست
+</button>
 <div id="adminsList">چاوەڕێ بکە...</div>
 </div>
 </div>
@@ -103,26 +155,33 @@ const SUPABASE_KEY =
 
 const AUTH_URL = SUPABASE_URL + "/functions/v1/manager-auth";
 const ADMINS_URL = SUPABASE_URL + "/functions/v1/manager-admins";
+
 const REDIRECT_URL =
 "https://zanyark566-code.github.io/Kala-store/manager/";
 
-const client = supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
- auth:{
-  persistSession:true,
-  autoRefreshToken:true,
-  detectSessionInUrl:true
+const client = supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
  }
-});
+);
 
 const message = document.getElementById("message");
 
-function showError(text){
+function showMessage(text,success=false){
  message.textContent=text;
+ message.className=success?"msg success":"msg";
 }
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
  })[c]);
 }
 
@@ -136,6 +195,7 @@ async function getToken(){
 
 async function callFunction(url,body){
  const token=await getToken();
+
  const response=await fetch(url,{
   method:"POST",
   headers:{
@@ -149,104 +209,125 @@ async function callFunction(url,body){
  let result;
  try{
   result=await response.json();
- }catch(_){
+ }catch{
   throw new Error("وەڵامی سێرڤەر دروست نییە");
  }
 
- if(!response.ok || result.success===false || result.error){
+ if(!response.ok||result.success===false||result.error){
   throw new Error([
    result.error,
    result.details,
    result.code
-  ].filter(Boolean).join(" | ") || "هەڵە لە پەیوەندی");
+  ].filter(Boolean).join(" | ")||"هەڵە لە پەیوەندی");
  }
+
  return result;
 }
 
-/* دۆزینەوەی دۆخی گۆڕینی پاسۆرد */
+function selectedPermissions(containerId){
+ return Array.from(
+  document.querySelectorAll(
+   "#"+containerId+" input:checked"
+  )
+ ).map(x=>x.value);
+}
+
+function permissionHTML(admin){
+ const all=[
+  ["view_orders","بینینی داواکاری"],
+  ["manage_orders","بەڕێوەبردنی داواکاری"],
+  ["view_reports","بینینی ڕاپۆرت"],
+  ["view_activity","چاودێری چالاکی"],
+  ["manage_admins","بەڕێوەبردنی ئەدمین"]
+ ];
+
+ const current=Array.isArray(admin.permissions)
+  ?admin.permissions:[];
+
+ return all.map(([value,label])=>`
+  <label>
+   <input type="checkbox"
+    class="admin-permission"
+    value="${value}"
+    ${current.includes(value)?"checked":""}>
+   ${label}
+  </label>
+ `).join("");
+}
+
+/* Recovery */
 async function checkRecovery(){
- const params=new URLSearchParams(window.location.search);
- const hashParams=new URLSearchParams(
-  window.location.hash.replace(/^#/,"")
- );
+ const params=new URLSearchParams(location.search);
+ const hash=new URLSearchParams(location.hash.replace(/^#/,""));
 
- const isRecovery =
-  params.get("type")==="recovery" ||
-  hashParams.get("type")==="recovery" ||
-  hashParams.has("access_token") ||
-  hashParams.has("error");
+ const recovery=
+  params.get("type")==="recovery"||
+  hash.get("type")==="recovery"||
+  hash.has("access_token")||
+  hash.has("error");
 
- if(!isRecovery) return false;
+ if(!recovery) return false;
 
- if(hashParams.get("error")){
-  showError("لینکی گۆڕینی پاسۆرد کێشەی هەیە: "+
-   (hashParams.get("error_description")||hashParams.get("error")));
+ if(hash.has("error")){
+  showMessage(
+   "لینک کێشەی هەیە: "+
+   (hash.get("error_description")||hash.get("error"))
+  );
   return true;
  }
 
  const {data,error}=await client.auth.getSession();
-
  if(error) throw error;
 
  if(!data.session){
-  showError("لینکی گۆڕینی پاسۆرد بەسەرچووە یان دروست نییە. داوای لینکێکی نوێ بکە.");
+  showMessage("لینکەکە بەسەرچووە یان دروست نییە");
   return true;
  }
 
  document.getElementById("login").style.display="none";
  document.getElementById("recoverySection").style.display="block";
- showError("");
  return true;
 }
 
-/* ناردنی لینکی پاسۆرد */
 async function resetPassword(){
  const email=document.getElementById("email").value.trim();
 
  if(!email){
-  showError("سەرەتا ئیمەیڵ بنووسە");
+  showMessage("سەرەتا ئیمەیڵ بنووسە");
   return;
  }
 
- showError("لینکی گۆڕینی پاسۆرد دەنێردرێت...");
+ showMessage("لینک دەنێردرێت...");
 
  try{
   const {error}=await client.auth.resetPasswordForEmail(email,{
    redirectTo:REDIRECT_URL
   });
-
   if(error) throw error;
-
-  showError("ئەگەر ئەم ئیمەیڵە تۆمارکراو بێت، لینکی گۆڕینی پاسۆردی بۆ نێردراوە. Inbox و Spam بپشکنە.");
+  showMessage("ئەگەر ئەکاونتەکە هەبێت، لینک نێردراوە. Inbox و Spam بپشکنە.",true);
  }catch(e){
-  showError("هەڵە: "+e.message);
+  showMessage("هەڵە: "+e.message);
  }
 }
 
-/* پاشەکەوتکردنی پاسۆردی نوێ */
 async function updatePassword(){
  const btn=document.getElementById("updatePasswordBtn");
  const password=document.getElementById("newPassword").value;
  const confirm=document.getElementById("confirmPassword").value;
 
  if(password.length<8){
-  showError("پاسۆرد دەبێت لانیکەم ٨ پیت بێت");
+  showMessage("پاسۆرد دەبێت لانیکەم ٨ پیت بێت");
   return;
  }
-
  if(password!==confirm){
-  showError("دوو پاسۆردەکە یەک ناگرنەوە");
+  showMessage("دوو پاسۆردەکە یەک ناگرنەوە");
   return;
  }
 
  btn.disabled=true;
- showError("پاسۆرد نوێ دەکرێتەوە...");
 
  try{
-  const {data,error}=await client.auth.updateUser({
-   password:password
-  });
-
+  const {data,error}=await client.auth.updateUser({password});
   if(error) throw error;
 
   await client.auth.signOut();
@@ -255,21 +336,17 @@ async function updatePassword(){
   document.getElementById("login").style.display="block";
   document.getElementById("email").value=data.user?.email||"";
   document.getElementById("password").value="";
-  document.getElementById("newPassword").value="";
-  document.getElementById("confirmPassword").value="";
-
-  showError("پاسۆرد بە سەرکەوتوویی گۆڕدرا. ئێستا بە پاسۆردی نوێ داخڵ ببە.");
 
   history.replaceState(null,"",REDIRECT_URL);
-
+  showMessage("پاسۆردی Manager گۆڕدرا. ئێستا بچۆ ژوورەوە.",true);
  }catch(e){
-  showError("هەڵە: "+e.message);
+  showMessage("هەڵە: "+e.message);
  }finally{
   btn.disabled=false;
  }
 }
 
-/* پشکنینی دەسەڵات */
+/* Access */
 async function checkAccess(){
  const result=await callFunction(AUTH_URL,{});
 
@@ -283,56 +360,55 @@ async function checkAccess(){
   "<br><b>مۆڵەتەکان:</b> "+
   escapeHTML((result.permissions||[]).join("، "));
 
- if(result.role==="owner"){
-  document.getElementById("adminSection").style.display="block";
-  await loadAdmins();
- }else{
-  document.getElementById("adminSection").style.display="none";
- }
+ const isOwner=result.role==="owner";
 
- message.textContent="";
+ document.getElementById("adminSection").style.display=
+  isOwner?"block":"none";
+
+ if(isOwner) await loadAdmins();
+
+ showMessage("");
 }
 
 /* Login */
 async function login(){
  const btn=document.getElementById("loginBtn");
- btn.disabled=true;
- showError("چاوەڕێ بکە...");
-
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
  if(!email||!password){
-  showError("ئیمەیڵ و پاسۆرد پڕ بکەرەوە");
-  btn.disabled=false;
+  showMessage("ئیمەیڵ و پاسۆرد پڕ بکەرەوە");
   return;
  }
 
+ btn.disabled=true;
+ showMessage("چاوەڕێ بکە...");
+
  try{
-  const {data,error}=await client.auth.signInWithPassword({email,password});
+  const {data,error}=await client.auth.signInWithPassword({
+   email,password
+  });
   if(error) throw error;
   if(!data.session?.access_token) throw new Error("Session دروست نەبوو");
   await checkAccess();
  }catch(e){
-  showError("هەڵە: "+e.message);
+  showMessage("هەڵە: "+e.message);
  }finally{
   btn.disabled=false;
  }
 }
 
-function selectedPermissions(){
- return Array.from(
-  document.querySelectorAll(".perms input:checked")
- ).map(x=>x.value);
-}
-
-/* بانگهێشتکردنی ئەدمین */
+/* Invite */
 async function inviteAdmin(){
  const btn=document.getElementById("inviteBtn");
  const msg=document.getElementById("inviteMessage");
+ const linkBox=document.getElementById("passwordLinkBox");
+
  const email=document.getElementById("newEmail").value.trim().toLowerCase();
  const role=document.getElementById("newRole").value;
- const permissions=selectedPermissions();
+ const permissions=selectedPermissions("newPermissions");
+
+ linkBox.innerHTML="";
 
  if(!email){
   msg.textContent="ئیمەیڵ بنووسە";
@@ -340,7 +416,7 @@ async function inviteAdmin(){
  }
 
  btn.disabled=true;
- msg.textContent="بانگهێشت دەنێردرێت...";
+ msg.textContent="ئەکاونت دروست دەکرێت...";
 
  try{
   const result=await callFunction(ADMINS_URL,{
@@ -350,9 +426,40 @@ async function inviteAdmin(){
    permissions
   });
 
-  msg.textContent=result.message||"بانگهێشت نێردرا";
+  msg.textContent=result.message||"ئەکاونت دروستکرا";
+
+  if(result.password_setup_link){
+   const safeLink=escapeHTML(result.password_setup_link);
+
+   linkBox.innerHTML=`
+    <div class="link-box">
+     <b>لینکی دانانی پاسۆردی Firebase</b>
+     <p><a href="${safeLink}" target="_blank" rel="noopener noreferrer">
+      کردنەوەی لینکی پاسۆرد
+     </a></p>
+     <button type="button" class="secondary"
+      id="copyPasswordLink">کۆپیکردنی لینک</button>
+     <p class="status">
+      ئەم لینکە بۆ ئەدمینە نوێیەکە بنێرە.
+      بە خۆکارانە ئیمەیڵی Firebase نانێردرێت.
+     </p>
+    </div>`;
+
+   document.getElementById("copyPasswordLink").onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(result.password_setup_link);
+     msg.textContent="لینک کۆپی کرا";
+    }catch{
+     msg.textContent="کۆپیکردن سەرکەوتوو نەبوو؛ لینکەکە بە دەستی هەڵبژێرە.";
+    }
+   };
+  }else{
+   msg.textContent+=" — لینک نەگەڕایەوە";
+  }
+
   document.getElementById("newEmail").value="";
   await loadAdmins();
+
  }catch(e){
   msg.textContent="هەڵە: "+e.message;
  }finally{
@@ -360,7 +467,7 @@ async function inviteAdmin(){
  }
 }
 
-/* لیستی ئەدمینەکان */
+/* List */
 async function loadAdmins(){
  const list=document.getElementById("adminsList");
  list.textContent="چاوەڕێ بکە...";
@@ -376,24 +483,43 @@ async function loadAdmins(){
 
   list.innerHTML=admins.map(admin=>{
    const isOwner=admin.role==="owner";
+   const id=escapeHTML(admin.id);
+
    return `
     <div class="admin-card">
      <b>${escapeHTML(admin.email)}</b>
      <br>ڕۆڵ: ${escapeHTML(admin.role)}
      <br>دۆخ: ${admin.is_active?"چالاک":"ناچالاک"}
-     <br><small>مۆڵەتەکان: ${escapeHTML((admin.permissions||[]).join("، "))}</small>
-     ${isOwner?"<p>ئەمە خاوەنی پڕۆژەیە و ناتوانرێت دەستکاری بکرێت.</p>":`
-      <button class="${admin.is_active?"danger":"secondary"}"
-       onclick="toggleAdmin('${escapeHTML(admin.id)}',${!admin.is_active})">
-       ${admin.is_active?"ناچالاککردن":"چالاککردن"}
-      </button>
-      <label>گۆڕینی ڕۆڵ</label>
-      <select id="role-${escapeHTML(admin.id)}">
+     <br><span class="status">
+      Firebase: ${admin.firebase_synced?"هاوتاکراوە":"پشکنین پێویستە"}
+     </span>
+     <br><small>مۆڵەتەکان:
+      ${escapeHTML((admin.permissions||[]).join("، "))}
+     </small>
+
+     ${isOwner?`
+      <p>ئەمە خاوەنی پڕۆژەیە و ناتوانرێت دەستکاری بکرێت.</p>
+     `:`
+      <hr>
+      <label>ڕۆڵ</label>
+      <select id="role-${id}">
        <option value="admin" ${admin.role==="admin"?"selected":""}>Admin</option>
        <option value="manager" ${admin.role==="manager"?"selected":""}>Manager</option>
       </select>
-      <button class="secondary"
-       onclick="changeRole('${escapeHTML(admin.id)}')">پاشەکەوتکردنی ڕۆڵ</button>
+
+      <label>مۆڵەتەکان</label>
+      <div class="perms" id="perms-${id}">
+       ${permissionHTML(admin)}
+      </div>
+
+      <button onclick="saveAdmin('${id}')">
+       پاشەکەوتکردنی ڕۆڵ و مۆڵەت
+      </button>
+
+      <button class="${admin.is_active?"danger":"secondary"}"
+       onclick="toggleAdmin('${id}',${!admin.is_active})">
+       ${admin.is_active?"ناچالاککردن":"چالاککردن"}
+      </button>
      `}
     </div>`;
   }).join("");
@@ -403,8 +529,31 @@ async function loadAdmins(){
  }
 }
 
+/* Save role and permissions */
+async function saveAdmin(id){
+ const role=document.getElementById("role-"+id).value;
+ const permissions=selectedPermissions("perms-"+id);
+
+ try{
+  await callFunction(ADMINS_URL,{
+   action:"update",
+   id,
+   role,
+   permissions
+  });
+
+  alert("ڕۆڵ و مۆڵەتەکان نوێکرانەوە");
+  await loadAdmins();
+ }catch(e){
+  alert("هەڵە: "+e.message);
+ }
+}
+
+/* Activate / deactivate */
 async function toggleAdmin(id,is_active){
- if(!confirm(is_active?"ئەم ئەدمینە چالاک بکرێتەوە؟":"ئەم ئەدمینە ناچالاک بکرێت؟")) return;
+ if(!confirm(
+  is_active?"ئەم ئەدمینە چالاک بکرێتەوە؟":"ئەم ئەدمینە ناچالاک بکرێت؟"
+ )) return;
 
  try{
   await callFunction(ADMINS_URL,{
@@ -412,37 +561,26 @@ async function toggleAdmin(id,is_active){
    id,
    is_active
   });
+
+  alert("دۆخی ئەدمین نوێکرایەوە");
   await loadAdmins();
  }catch(e){
   alert("هەڵە: "+e.message);
  }
 }
 
-async function changeRole(id){
- const role=document.getElementById("role-"+id).value;
-
- try{
-  await callFunction(ADMINS_URL,{
-   action:"update",
-   id,
-   role
-  });
-  alert("ڕۆڵ نوێکرایەوە");
-  await loadAdmins();
- }catch(e){
-  alert("هەڵە: "+e.message);
- }
-}
-
+/* Logout */
 async function logout(){
  await client.auth.signOut();
+
  document.getElementById("dashboard").style.display="none";
  document.getElementById("login").style.display="block";
  document.getElementById("password").value="";
- showError("چوویتە دەرەوە");
+
+ showMessage("چوویتە دەرەوە",true);
 }
 
-/* دەستپێکردنی پەڕە */
+/* Start */
 async function restoreSession(){
  try{
   const recovery=await checkRecovery();
@@ -450,9 +588,10 @@ async function restoreSession(){
 
   const {data,error}=await client.auth.getSession();
   if(error) throw error;
+
   if(data.session) await checkAccess();
  }catch(e){
-  showError("هەڵە: "+e.message);
+  showMessage("هەڵە: "+e.message);
  }
 }
 
