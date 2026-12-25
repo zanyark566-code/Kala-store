@@ -100,13 +100,11 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 <div class="info" id="account"></div>
 
 <div id="adminSection" style="display:none">
-
 <hr>
 <h3>بەڕێوەبردنی ئەدمینەکان</h3>
 
 <div class="panel">
 <h3>زیادکردنی ئەدمینی نوێ</h3>
-
 <input id="newEmail" type="email" placeholder="ئیمەیڵی ئەدمین">
 
 <label>ڕۆڵ</label>
@@ -133,7 +131,7 @@ hr{border:0;border-top:1px solid #dce7df;margin:20px 0}
 
 <div class="panel">
 <h3>لیستی ئەدمینەکان</h3>
-<button class="secondary" onclick="loadAdmins()">
+<button class="secondary" id="refreshBtn" onclick="loadAdmins()">
 نوێکردنەوەی لیست
 </button>
 <div id="adminsList">چاوەڕێ بکە...</div>
@@ -187,12 +185,17 @@ function escapeHTML(value){
 
 async function getToken(){
  const {data,error}=await client.auth.getSession();
+
  if(error) throw error;
+
  const token=data.session?.access_token;
+
  if(!token) throw new Error("Session نەدۆزرایەوە");
+
  return token;
 }
 
+/* Improved server response handling */
 async function callFunction(url,body){
  const token=await getToken();
 
@@ -206,18 +209,31 @@ async function callFunction(url,body){
   body:JSON.stringify(body)
  });
 
+ const raw=await response.text();
+
  let result;
+
  try{
-  result=await response.json();
- }catch{
-  throw new Error("وەڵامی سێرڤەر دروست نییە");
+  result=JSON.parse(raw);
+ }catch(parseError){
+  console.error("Invalid server response:",{
+   status:response.status,
+   body:raw
+  });
+
+  throw new Error(
+   "وەڵامی سێرڤەر JSON نییە | HTTP "+
+   response.status+" | "+
+   (raw.slice(0,300)||"وەڵامی بەتاڵ")
+  );
  }
 
- if(!response.ok||result.success===false||result.error){
+ if(!response.ok || result.success===false || result.error){
   throw new Error([
    result.error,
    result.details,
-   result.code
+   result.code,
+   "HTTP "+response.status
   ].filter(Boolean).join(" | ")||"هەڵە لە پەیوەندی");
  }
 
@@ -277,6 +293,7 @@ async function checkRecovery(){
  }
 
  const {data,error}=await client.auth.getSession();
+
  if(error) throw error;
 
  if(!data.session){
@@ -286,6 +303,7 @@ async function checkRecovery(){
 
  document.getElementById("login").style.display="none";
  document.getElementById("recoverySection").style.display="block";
+
  return true;
 }
 
@@ -303,8 +321,13 @@ async function resetPassword(){
   const {error}=await client.auth.resetPasswordForEmail(email,{
    redirectTo:REDIRECT_URL
   });
+
   if(error) throw error;
-  showMessage("ئەگەر ئەکاونتەکە هەبێت، لینک نێردراوە. Inbox و Spam بپشکنە.",true);
+
+  showMessage(
+   "ئەگەر ئەکاونتەکە هەبێت، لینک نێردراوە. Inbox و Spam بپشکنە.",
+   true
+  );
  }catch(e){
   showMessage("هەڵە: "+e.message);
  }
@@ -319,6 +342,7 @@ async function updatePassword(){
   showMessage("پاسۆرد دەبێت لانیکەم ٨ پیت بێت");
   return;
  }
+
  if(password!==confirm){
   showMessage("دوو پاسۆردەکە یەک ناگرنەوە");
   return;
@@ -328,6 +352,7 @@ async function updatePassword(){
 
  try{
   const {data,error}=await client.auth.updateUser({password});
+
   if(error) throw error;
 
   await client.auth.signOut();
@@ -338,7 +363,9 @@ async function updatePassword(){
   document.getElementById("password").value="";
 
   history.replaceState(null,"",REDIRECT_URL);
+
   showMessage("پاسۆردی Manager گۆڕدرا. ئێستا بچۆ ژوورەوە.",true);
+
  }catch(e){
   showMessage("هەڵە: "+e.message);
  }finally{
@@ -388,9 +415,15 @@ async function login(){
   const {data,error}=await client.auth.signInWithPassword({
    email,password
   });
+
   if(error) throw error;
-  if(!data.session?.access_token) throw new Error("Session دروست نەبوو");
+
+  if(!data.session?.access_token){
+   throw new Error("Session دروست نەبوو");
+  }
+
   await checkAccess();
+
  }catch(e){
   showMessage("هەڵە: "+e.message);
  }finally{
@@ -429,30 +462,55 @@ async function inviteAdmin(){
   msg.textContent=result.message||"ئەکاونت دروستکرا";
 
   if(result.password_setup_link){
-   const safeLink=escapeHTML(result.password_setup_link);
+   let safeURL;
 
-   linkBox.innerHTML=`
-    <div class="link-box">
-     <b>لینکی دانانی پاسۆردی Firebase</b>
-     <p><a href="${safeLink}" target="_blank" rel="noopener noreferrer">
-      کردنەوەی لینکی پاسۆرد
-     </a></p>
-     <button type="button" class="secondary"
-      id="copyPasswordLink">کۆپیکردنی لینک</button>
-     <p class="status">
-      ئەم لینکە بۆ ئەدمینە نوێیەکە بنێرە.
-      بە خۆکارانە ئیمەیڵی Firebase نانێردرێت.
-     </p>
-    </div>`;
+   try{
+    safeURL=new URL(result.password_setup_link);
+   }catch{
+    throw new Error("لینکی Firebase دروست نییە");
+   }
 
-   document.getElementById("copyPasswordLink").onclick=async()=>{
+   if(safeURL.protocol!=="https:"){
+    throw new Error("لینکی Firebase پارێزراو نییە");
+   }
+
+   const link=document.createElement("a");
+   link.href=safeURL.href;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="کردنەوەی لینکی پاسۆرد";
+
+   const box=document.createElement("div");
+   box.className="link-box";
+
+   const heading=document.createElement("b");
+   heading.textContent="لینکی دانانی پاسۆردی Firebase";
+
+   const paragraph=document.createElement("p");
+   paragraph.appendChild(link);
+
+   const copyButton=document.createElement("button");
+   copyButton.type="button";
+   copyButton.className="secondary";
+   copyButton.textContent="کۆپیکردنی لینک";
+
+   copyButton.onclick=async()=>{
     try{
-     await navigator.clipboard.writeText(result.password_setup_link);
+     await navigator.clipboard.writeText(safeURL.href);
      msg.textContent="لینک کۆپی کرا";
     }catch{
-     msg.textContent="کۆپیکردن سەرکەوتوو نەبوو؛ لینکەکە بە دەستی هەڵبژێرە.";
+     msg.textContent="کۆپیکردن سەرکەوتوو نەبوو؛ لینکەکە بە دەستی کۆپی بکە.";
     }
    };
+
+   const note=document.createElement("p");
+   note.className="status";
+   note.textContent=
+    "ئەم لینکە بۆ ئەدمینە نوێیەکە بنێرە. بە خۆکارانە ئیمەیڵی Firebase نانێردرێت.";
+
+   box.append(heading,paragraph,copyButton,note);
+   linkBox.appendChild(box);
+
   }else{
    msg.textContent+=" — لینک نەگەڕایەوە";
   }
@@ -470,11 +528,18 @@ async function inviteAdmin(){
 /* List */
 async function loadAdmins(){
  const list=document.getElementById("adminsList");
+ const refreshBtn=document.getElementById("refreshBtn");
+
  list.textContent="چاوەڕێ بکە...";
+ refreshBtn.disabled=true;
 
  try{
   const result=await callFunction(ADMINS_URL,{action:"list"});
   const admins=result.admins||[];
+
+  if(!Array.isArray(admins)){
+   throw new Error("داتای لیستی ئەدمینەکان دروست نییە");
+  }
 
   if(!admins.length){
    list.textContent="هیچ ئەدمینێک نییە";
@@ -525,7 +590,10 @@ async function loadAdmins(){
   }).join("");
 
  }catch(e){
+  console.error("LOAD ADMINS ERROR:",e);
   list.textContent="هەڵە: "+e.message;
+ }finally{
+  refreshBtn.disabled=false;
  }
 }
 
@@ -544,6 +612,7 @@ async function saveAdmin(id){
 
   alert("ڕۆڵ و مۆڵەتەکان نوێکرانەوە");
   await loadAdmins();
+
  }catch(e){
   alert("هەڵە: "+e.message);
  }
@@ -564,6 +633,7 @@ async function toggleAdmin(id,is_active){
 
   alert("دۆخی ئەدمین نوێکرایەوە");
   await loadAdmins();
+
  }catch(e){
   alert("هەڵە: "+e.message);
  }
@@ -584,12 +654,15 @@ async function logout(){
 async function restoreSession(){
  try{
   const recovery=await checkRecovery();
+
   if(recovery) return;
 
   const {data,error}=await client.auth.getSession();
+
   if(error) throw error;
 
   if(data.session) await checkAccess();
+
  }catch(e){
   showMessage("هەڵە: "+e.message);
  }
