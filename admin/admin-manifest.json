@@ -12,12 +12,12 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "/Kala-store/admin-icon-192.png",
+      "src": "/Kala-store/admin/admin-icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/Kala-store/admin-icon-512.png",
+      "src": "/Kala-store/admin/admin-icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
