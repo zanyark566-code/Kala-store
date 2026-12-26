@@ -5,7 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087d49">
+
 <title>KALA Manager</title>
+
+<link rel="manifest" href="/Kala-store/manager/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KALA Manager">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -742,6 +749,20 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 
 startManager();
+</script>
+
+<script>
+/* KALA Manager - independent PWA service worker */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(
+      "/Kala-store/manager/sw.js?v=20261226",
+      { scope: "/Kala-store/manager/" }
+    ).catch(error => {
+      console.error("KALA Manager Service Worker:", error);
+    });
+  });
+}
 </script>
 
 </body>
