@@ -1,12 +1,10 @@
-
-const CACHE_NAME = "kala-manager-v1";
-
+const CACHE_NAME = "kala-manager-v2";
 const MANAGER_PATH = "/Kala-store/manager/";
 
 const FILES = [
   "/Kala-store/manager/",
   "/Kala-store/manager/index.html",
-  "/Kala-store/manager/manager-manifest.json"
+  "/Kala-store/manager/manifest.json"
 ];
 
 self.addEventListener("install", event => {
@@ -53,7 +51,11 @@ self.addEventListener("fetch", event => {
       try {
         const response = await fetch(request);
 
-        if (response.ok && response.type === "basic") {
+        if (
+          response.ok &&
+          response.type === "basic" &&
+          new URL(response.url).pathname.startsWith(MANAGER_PATH)
+        ) {
           await cache.put(request, response.clone());
         }
 
@@ -72,7 +74,10 @@ self.addEventListener("fetch", event => {
         }
 
         return new Response("Manager is offline", {
-          status: 503
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8"
+          }
         });
       }
     })()
