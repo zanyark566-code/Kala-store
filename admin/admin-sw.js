@@ -1,5 +1,7 @@
 
-const CACHE_NAME = "kala-admin-v3";
+const CACHE_NAME = "kala-admin-v4";
+
+const ADMIN_PATH = "/Kala-store/admin/";
 
 const FILES = [
   "/Kala-store/admin/",
@@ -9,16 +11,18 @@ const FILES = [
   "/Kala-store/admin/admin-icon-512.png"
 ];
 
+// INSTALL
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(FILES)
-    )
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.addAll(FILES);
+      await self.skipWaiting();
+    })()
   );
-
-  self.skipWaiting();
 });
 
+// ACTIVATE
 self.addEventListener("activate", event => {
   event.waitUntil(
     (async () => {
@@ -38,6 +42,7 @@ self.addEventListener("activate", event => {
   );
 });
 
+// FETCH
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -45,8 +50,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   if (url.origin !== self.location.origin) return;
 
-  // تەنها فۆڵدەری Admin
-  if (!url.pathname.startsWith("/Kala-store/admin/")) return;
+  // تەنها ناو فۆڵدەری Admin
+  if (!url.pathname.startsWith(ADMIN_PATH)) return;
 
   event.respondWith(
     (async () => {
@@ -55,23 +60,38 @@ self.addEventListener("fetch", event => {
       try {
         const response = await fetch(request);
 
-        if (response.ok && response.type === "basic") {
+        // تەنها وەڵامی دروست و ناو فۆڵدەری Admin کەش بکە
+        if (
+          response.ok &&
+          response.type === "basic" &&
+          (!response.url ||
+            new URL(response.url).pathname.startsWith(ADMIN_PATH))
+        ) {
           await cache.put(request, response.clone());
         }
 
         return response;
+
       } catch (error) {
         const cached = await cache.match(request);
 
         if (cached) return cached;
 
+        // تەنها پەڕەی Admin وەک fallback
         if (request.mode === "navigate") {
-          return await cache.match(
+          const adminPage = await cache.match(
             "/Kala-store/admin/index.html"
           );
+
+          if (adminPage) return adminPage;
         }
 
-        throw error;
+        return new Response("Admin is offline", {
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8"
+          }
+        });
       }
     })()
   );
