@@ -1,22 +1,29 @@
-const CACHE_NAME = "kala-manager-v2";
+
+const CACHE_NAME = "kala-manager-v3";
 const MANAGER_PATH = "/Kala-store/manager/";
 
 const FILES = [
   "/Kala-store/manager/",
   "/Kala-store/manager/index.html",
-  "/Kala-store/manager/manifest.json"
+  "/Kala-store/manager/manifest.json",
+  "/Kala-store/manager/manager-icon-192.png",
+  "/Kala-store/manager/manager-icon-512.png"
 ];
 
+// INSTALL
 self.addEventListener("install", event => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
+
       await cache.addAll(FILES);
+
       await self.skipWaiting();
     })()
   );
 });
 
+// ACTIVATE
 self.addEventListener("activate", event => {
   event.waitUntil(
     (async () => {
@@ -36,12 +43,15 @@ self.addEventListener("activate", event => {
   );
 });
 
+// FETCH
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
   if (request.method !== "GET") return;
+
   if (url.origin !== self.location.origin) return;
+
   if (!url.pathname.startsWith(MANAGER_PATH)) return;
 
   event.respondWith(
@@ -60,6 +70,7 @@ self.addEventListener("fetch", event => {
         }
 
         return response;
+
       } catch (error) {
         const cached = await cache.match(request);
 
