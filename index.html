@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
@@ -522,13 +521,54 @@ function productDescription(p){
   :(p.description_ckb||p.description||p.description_ar||"");
 }
 
-function categoryName(c){
- return currentLang==="ar"
-  ?(c.name_ar||c.name_ckb||c.name||"")
-  :(c.name_ckb||c.name||c.name_ar||"");
-}
+/* ================================
+   CATEGORY TRANSLATION FIX
+================================ */
 
-/* CATEGORY MATCHING - FIXED */
+/* وەرگێڕانی پۆلە باوەکان بۆ عەرەبی */
+const CATEGORY_ARABIC={
+ "ئەلێکترۆنیات":"الإلكترونيات",
+ "ئەلیکترۆنیات":"الإلكترونيات",
+ "ئەلکترۆنیات":"الإلكترونيات",
+ "ئەلێکترۆنیك":"الإلكترونيات",
+ "مۆبایل":"الهواتف",
+ "مۆبایل و تەلەفزیۆن":"الهواتف والتلفزيونات",
+ "موبایل":"الهواتف",
+ "جلوبەرگ":"الملابس",
+ "جل و بەرگ":"الملابس",
+ "پۆشاک":"الملابس",
+ "جل":"الملابس",
+ "کراس":"القمصان",
+ "پانتۆڵ":"السراويل",
+ "پێڵاو":"الأحذية",
+ "پێڵاوەکان":"الأحذية",
+ "جوانکاری":"التجميل",
+ "کۆسمێتیک":"مستحضرات التجميل",
+ "ماڵ":"المنزل",
+ "کەلوپەلی ماڵ":"أثاث ومستلزمات المنزل",
+ "کەلوپەل":"الأدوات المنزلية",
+ "ئامێری ماڵ":"الأجهزة المنزلية",
+ "خواردن":"الأطعمة",
+ "خۆراک":"الأغذية",
+ "منداڵ":"الأطفال",
+ "کاڵای منداڵان":"منتجات الأطفال",
+ "یاری":"الألعاب",
+ "کتێب":"الكتب",
+ "پەرتووک":"الكتب",
+ "وەرزش":"الرياضة",
+ "کاڵای وەرزشی":"المستلزمات الرياضية",
+ "ئۆتۆمبێل":"السيارات",
+ "ئامێر":"الأجهزة",
+ "ئەکسسوارات":"الإكسسوارات",
+ "ئاکسسوار":"الإكسسوارات",
+ "ئەکسسواراتی مۆبایل":"إكسسوارات الهواتف",
+ "تەندروستی":"الصحة",
+ "ئاژەڵ":"الحيوانات",
+ "باخچە":"الحدائق",
+ "هەموو":"الكل",
+ "هەموو پۆلەکان":"كل الفئات"
+};
+
 function normalizeCategoryValue(value){
  if(value===null||value===undefined)return "";
 
@@ -538,9 +578,57 @@ function normalizeCategoryValue(value){
   );
  }
 
- return String(value).trim().toLowerCase();
+ return String(value).trim().toLocaleLowerCase();
 }
 
+/* ناوی جێگیری پۆل، بەبێ پەیوەندی بە زمانی پیشاندان */
+function categoryKey(cat){
+ return String(
+  cat.id||
+  cat.name_ckb||
+  cat.name||
+  cat.name_ar||
+  ""
+ ).trim();
+}
+
+/* گەڕان بەدوای وەرگێڕانی عەرەبی */
+function findArabicCategoryTranslation(value){
+ const original=String(value||"").trim();
+ if(!original)return "";
+
+ if(CATEGORY_ARABIC[original])return CATEGORY_ARABIC[original];
+
+ const normalized=original.toLocaleLowerCase();
+
+ for(const [k,v] of Object.entries(CATEGORY_ARABIC)){
+  if(k.toLocaleLowerCase()===normalized)return v;
+ }
+
+ return "";
+}
+
+function categoryName(c){
+ if(currentLang==="ar"){
+  /* 1- ئەگەر ناوی عەرەبی لە Firebase هەبێت، ئەوە پیشان بدە */
+  if(c.name_ar && String(c.name_ar).trim()){
+   return String(c.name_ar).trim();
+  }
+
+  /* 2- ئەگەر ناوی عەرەبی نەبوو، وەرگێڕانی پێشوەختە بەکاربهێنە */
+  const kurdishName=c.name_ckb||c.name||"";
+  const translated=findArabicCategoryTranslation(kurdishName);
+
+  if(translated)return translated;
+
+  /* 3- ئەگەر وەرگێڕان نەدۆزرایەوە، ناوی بنەڕەتی پیشان بدە */
+  return String(c.name||c.name_ckb||"").trim();
+ }
+
+ return String(c.name_ckb||c.name||c.name_ar||"").trim();
+}
+
+/* ناوەکانی پۆل بۆ پشکنینی پەیوەندی کاڵا و پۆل */
 function categoryAliases(cat){
  return [
   cat.id,
@@ -550,6 +638,7 @@ function categoryAliases(cat){
  ].map(normalizeCategoryValue).filter(Boolean);
 }
 
+/* زانیاری پۆلی کاڵا */
 function productCategoryValues(p){
  const values=[
   p.categoryId,
@@ -565,10 +654,14 @@ function productCategoryValues(p){
   .filter(Boolean);
 }
 
+/* پشکنینی ئەوەی کاڵاکە سەر بە پۆلی هەڵبژێردراوە یان نا */
 function productMatchesCategory(p){
  if(selectedCategory==="all")return true;
 
- const selected=categories.find(c=>c.id===selectedCategory);
+ const selected=categories.find(
+  c=>categoryKey(c)===selectedCategory
+ );
+
  if(!selected)return false;
 
  const aliases=categoryAliases(selected);
@@ -576,6 +669,10 @@ function productMatchesCategory(p){
 
  return productValues.some(value=>aliases.includes(value));
 }
+
+/* ================================
+   LANGUAGE
+================================ */
 
 function applyLanguage(){
  document.documentElement.lang=currentLang==="ar"?"ar":"ckb";
@@ -710,7 +807,7 @@ async function loadData(){
  }
 }
 
-/* CATEGORIES - FIXED */
+/* CATEGORIES */
 function renderCategories(){
  const box=$("cats");
  box.innerHTML="";
@@ -729,8 +826,8 @@ function renderCategories(){
   btn.className="cat";
   btn.textContent=categoryName(cat)||"—";
 
-  // Category ID is used instead of translated category name
-  btn.dataset.cat=cat.id;
+  /* گرنگ: ناسنامەی پۆل بەکاردەهێنین، نەک ناوی وەرگێڕدراو */
+  btn.dataset.cat=categoryKey(cat);
 
   const colors=categoryColor(categoryName(cat));
   btn.style.setProperty("--cat-color",colors[0]);
