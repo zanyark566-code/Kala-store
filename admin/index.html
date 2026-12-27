@@ -585,16 +585,24 @@ onAuthStateChanged(auth,async user=>{
 
 function openTab(name){
  const tab=$(name+"Tab");
+ const section=$(name);
 
- if(!tab||tab.classList.contains("hidden"))return;
+ if(!tab||!section||tab.classList.contains("hidden"))return false;
 
- document.querySelectorAll(".tab[data-tab]").forEach(b=>b.classList.remove("active"));
- document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".tab[data-tab]").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ document.querySelectorAll(".section").forEach(s=>{
+  s.classList.remove("active");
+ });
 
  tab.classList.add("active");
- $(name).classList.add("active");
+ section.classList.add("active");
 
  if(name==="history")renderCustomerHistory();
+
+ return true;
 }
 
 document.querySelectorAll(".tab[data-tab]").forEach(b=>{
@@ -605,7 +613,7 @@ document.querySelectorAll(".tab[data-tab]").forEach(b=>{
 
 $("openNewOrders").onclick=async()=>{
  const button=$("openNewOrders");
- const originalText=button.textContent;
+ const originalText="بینین";
 
  if(!hasPermission("view_orders")&&!hasPermission("manage_orders")){
   alert("مۆڵەتی بینینی داواکارییەکانت نییە.");
@@ -616,20 +624,27 @@ $("openNewOrders").onclick=async()=>{
  button.textContent="تکایە چاوەڕێ بکە...";
 
  try{
-  openTab("orders");
+  // ڕاستەوخۆ کردنەوەی بەشی داواکارییەکان
+  const opened=openTab("orders");
 
+  if(!opened){
+   throw new Error("بەشی داواکارییەکان بەردەست نییە.");
+  }
+
+  // هەڵبژاردنی داواکارییە نوێکان
   activeOrderFilter="pending";
 
   document.querySelectorAll(".orderFilter").forEach(b=>{
    b.classList.toggle("active",b.dataset.status==="pending");
   });
 
-  // Fetch fresh orders from Firestore
+  // وەرگرتنی نوێترین داواکارییەکان
   await loadOrders();
 
-  // Render pending orders after the fresh data arrives
+  // پیشاندانی داواکارییە نوێکان
   renderOrders();
 
+  // گواستنەوە بۆ بەشی داواکارییەکان
   $("orders").scrollIntoView({
    behavior:"smooth",
    block:"start"
@@ -637,7 +652,7 @@ $("openNewOrders").onclick=async()=>{
 
  }catch(error){
   console.error("Open new orders error:",error);
-  alert("نەتوانرا داواکارییە نوێیەکان پیشان بدرێن: "+error.message);
+  alert("نەتوانرا بەشی داواکاریی نوێکان بکرێتەوە: "+error.message);
  }finally{
   button.disabled=false;
   button.textContent=originalText;
@@ -1747,21 +1762,21 @@ function renderCustomerHistory(){
     save.onclick=async()=>{
      const inputs=orderDiv.querySelectorAll(".return-input");
 
-     const updatedItems=items.map((item,index)=>{
-      const input=[...inputs].find(x=>Number(x.dataset.itemIndex)===index);
-      const qty=Math.max(0,Number(item.quantity)||1);
-      const value=Number(input?.value);
-
-      if(!Number.isInteger(value)||value<0||value>qty){
-       throw new Error("ژمارەی گەڕاندنەوە دەبێت لە سفر تا ژمارەی کڕدراو بێت.");
-      }
-
-      return {...item,returnedQuantity:value};
-     });
-
-     save.disabled=true;
-
      try{
+      const updatedItems=items.map((item,index)=>{
+       const input=[...inputs].find(x=>Number(x.dataset.itemIndex)===index);
+       const qty=Math.max(0,Number(item.quantity)||1);
+       const value=Number(input?.value);
+
+       if(!Number.isInteger(value)||value<0||value>qty){
+        throw new Error("ژمارەی گەڕاندنەوە دەبێت لە سفر تا ژمارەی کڕدراو بێت.");
+       }
+
+       return {...item,returnedQuantity:value};
+      });
+
+      save.disabled=true;
+
       await updateDoc(doc(db,"orders",o.id),{items:updatedItems});
       await loadOrders();
       renderCustomerHistory();
