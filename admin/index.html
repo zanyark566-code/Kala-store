@@ -68,6 +68,10 @@ label{font-size:14px;font-weight:bold}
 .income-card{background:linear-gradient(135deg,#087d49,#13a56a);color:white;border-radius:14px;padding:18px;text-align:center;margin-top:12px}
 .income-card b{display:block;font-size:25px;margin-top:9px;color:white}
 .income-card small{opacity:.9}
+.income-extra{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.income-extra>div{background:#eaf6ee;padding:12px;border-radius:10px;text-align:center}
+.income-extra b{display:block;color:#087d49;font-size:19px;margin-top:5px}
+.custom-income-dates{background:#f7fbf8;border:1px solid #dce9e0;border-radius:12px;padding:13px;margin-top:10px}
 .order-filter-wrap{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
 .order-filter-wrap .tab{font-size:12px;padding:9px 11px}
 .category-product-group{border:1px solid #dce9e0;border-radius:14px;padding:13px;margin:14px 0;background:#fbfefc}
@@ -188,6 +192,7 @@ if("serviceWorker" in navigator){
    <div id="categoryOrderChart"><div class="empty">بارکردن...</div></div>
    <p class="hint">داواکاریی هەڵوەشێنراوەکان لە ئامارەکەدا نییە.</p>
   </div>
+
   <div class="card" id="incomeReportCard">
    <h3>💰 داهاتی فرۆشتن</h3>
    <label>ماوەی داهات</label>
@@ -195,12 +200,34 @@ if("serviceWorker" in navigator){
     <option value="day">ڕۆژانە - ئەمڕۆ</option>
     <option value="week">هەفتانە - ئەم هەفتەیە</option>
     <option value="month">مانگانە - ئەم مانگە</option>
+    <option value="custom">ماوەی دیاریکراو - هەڵبژاردنی دوو بەروار</option>
    </select>
+
+   <div id="customIncomeDates" class="custom-income-dates hidden">
+    <label>لە بەرواری</label>
+    <input id="incomeStartDate" type="date">
+    <label>تا بەرواری</label>
+    <input id="incomeEndDate" type="date">
+    <button id="calculateCustomIncome" type="button" style="width:100%">هەژمارکردنی داهات</button>
+    <p id="incomeDateMsg" class="msg"></p>
+   </div>
+
    <div class="income-card">
     <small>کۆی فرۆشتنی داواکارییە گەیشتووەکان</small>
     <b id="incomeTotal">0 د.ع</b>
    </div>
-   <p class="hint">ئەمە کۆی فرۆشتنە، نەک قازانجی پاک.</p>
+   <div class="income-extra">
+    <div>
+     <small>ژمارەی داواکارییەکان</small>
+     <b id="incomeOrderCount">0</b>
+    </div>
+    <div>
+     <small>کۆی دانەی کاڵاکان</small>
+     <b id="incomeItemCount">0</b>
+    </div>
+   </div>
+   <p id="incomePeriodLabel" class="hint">داهاتی ئەمڕۆ</p>
+   <p class="hint">تەنها داواکارییە گەیشتووەکان هەژمار دەکرێن. ئەمە کۆی فرۆشتنە، نەک قازانجی پاک.</p>
   </div>
  </div>
 
@@ -1145,11 +1172,129 @@ function updateCategoryAnalytics(){
 function getOrderDate(order){
  const value=order.deliveredAt||order.createdAt;
  if(!value)return null;
- if(typeof value.toDate==="function")return value.toDate();
- if(value.seconds)return new Date(value.seconds*1000);
- const date=new Date(value);
- return isNaN(date.getTime())?null:date;
+
+ let date;
+ if(typeof value.toDate==="function"){
+  date=value.toDate();
+ }else if(typeof value.seconds==="number"){
+  date=new Date(value.seconds*1000);
+ }else{
+  date=new Date(value);
+ }
+
+ return Number.isNaN(date.getTime())?null:date;
 }
+
+/* Revenue report */
+
+function parseLocalDate(value){
+ if(!value)return null;
+ const parts=value.split("-").map(Number);
+ if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return null;
+
+ const date=new Date(parts[0],parts[1]-1,parts[2]);
+ if(
+  date.getFullYear()!==parts[0]||
+  date.getMonth()!==parts[1]-1||
+  date.getDate()!==parts[2]
+ )return null;
+
+ return date;
+}
+
+function calculateIncome(start,end,label){
+ if(!hasPermission("view_revenue"))return;
+
+ let total=0;
+ let orderCount=0;
+ let itemCount=0;
+
+ ordersCache.forEach(order=>{
+  if(order.status!=="delivered")return;
+
+  const date=getOrderDate(order);
+  if(!date||date<start||date>=end)return;
+
+  total+=Number(order.total)||0;
+  orderCount++;
+
+  const items=Array.isArray(order.items)?order.items:[];
+  items.forEach(item=>{
+   itemCount+=Math.max(0,Number(item.quantity)||0);
+  });
+ });
+
+ $("incomeTotal").textContent=money(total);
+ $("incomeOrderCount").textContent=orderCount.toLocaleString("en-US");
+ $("incomeItemCount").textContent=itemCount.toLocaleString("en-US");
+ $("incomePeriodLabel").textContent=label;
+}
+
+function updateIncome(){
+ if(!hasPermission("view_revenue"))return;
+
+ const period=$("incomePeriod").value;
+ const now=new Date();
+ let start,end,label;
+
+ if(period==="day"){
+  start=new Date(now);
+  start.setHours(0,0,0,0);
+  end=new Date(start);
+  end.setDate(end.getDate()+1);
+  label="داهاتی ئەمڕۆ";
+
+ }else if(period==="week"){
+  start=new Date(now);
+  const day=(now.getDay()+6)%7;
+  start.setDate(now.getDate()-day);
+  start.setHours(0,0,0,0);
+  end=new Date(start);
+  end.setDate(end.getDate()+7);
+  label="داهاتی ئەم هەفتەیە";
+
+ }else if(period==="month"){
+  start=new Date(now.getFullYear(),now.getMonth(),1);
+  end=new Date(now.getFullYear(),now.getMonth()+1,1);
+  label="داهاتی ئەم مانگە";
+
+ }else if(period==="custom"){
+  $("customIncomeDates").classList.remove("hidden");
+  return;
+ }
+
+ $("customIncomeDates").classList.add("hidden");
+ $("incomeDateMsg").textContent="";
+ calculateIncome(start,end,label);
+}
+
+$("incomePeriod").addEventListener("change",()=>{
+ $("incomeDateMsg").textContent="";
+ updateIncome();
+});
+
+$("calculateCustomIncome").onclick=()=>{
+ const start=parseLocalDate($("incomeStartDate").value);
+ const endDate=parseLocalDate($("incomeEndDate").value);
+
+ if(!start||!endDate){
+  $("incomeDateMsg").textContent="تکایە هەردوو بەروارەکە دیاری بکە.";
+  return;
+ }
+
+ if(start>endDate){
+  $("incomeDateMsg").textContent="بەرواری دەستپێک نابێت لە بەرواری کۆتایی دواتر بێت.";
+  return;
+ }
+
+ const end=new Date(endDate);
+ end.setDate(end.getDate()+1);
+
+ const label="داهاتی لە "+start.toLocaleDateString("ckb-IQ")+" تا "+endDate.toLocaleDateString("ckb-IQ");
+
+ $("incomeDateMsg").textContent="";
+ calculateIncome(start,end,label);
+};
 
 function updateOrderStats(){
  const counts={pending:0,confirmed:0,shipped:0,delivered:0,cancelled:0};
@@ -1159,30 +1304,6 @@ function updateOrderStats(){
  $("newOrdersTop").textContent=counts.pending;
  $("newOrdersBanner").classList.toggle("zero",counts.pending===0);
 }
-
-function updateIncome(){
- if(!hasPermission("view_revenue"))return;
- const period=$("incomePeriod").value;
- const now=new Date(),start=new Date(now);
- if(period==="day")start.setHours(0,0,0,0);
- if(period==="week"){
-  const day=(now.getDay()+6)%7;
-  start.setDate(now.getDate()-day);
-  start.setHours(0,0,0,0);
- }
- if(period==="month"){
-  start.setDate(1);
-  start.setHours(0,0,0,0);
- }
- let total=0;
- ordersCache.forEach(o=>{
-  if(o.status!=="delivered")return;
-  const date=getOrderDate(o);
-  if(date&&date>=start&&date<=now)total+=Number(o.total)||0;
- });
- $("incomeTotal").textContent=money(total);
-}
-$("incomePeriod").onchange=updateIncome;
 
 async function loadOrders(){
  if(!canReadOrders())return;
