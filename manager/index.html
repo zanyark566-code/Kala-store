@@ -356,7 +356,29 @@ const SUPABASE_PUBLIC_KEY="sb_publishable_2NR4-yLygkhYuRUYesIU5g_hWOC_sED";
 const MANAGER_AUTH_URL=SUPABASE_URL+"/functions/v1/manager-auth";
 const MANAGER_ADMINS_URL=SUPABASE_URL+"/functions/v1/manager-admins";
 
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
+// ناسینەوەی لینکی Recovery پێش دروستکردنی Supabase client
+const initialHash=new URLSearchParams(window.location.hash.slice(1));
+const initialQuery=new URLSearchParams(window.location.search);
+
+let passwordRecoveryMode =
+ initialHash.get("type")==="recovery" ||
+ initialQuery.get("type")==="recovery" ||
+ initialQuery.has("code") ||
+ initialQuery.has("token_hash");
+
+const db=supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_PUBLIC_KEY,
+ {
+  auth:{
+   flowType:"pkce",
+   detectSessionInUrl:true,
+   persistSession:true,
+   autoRefreshToken:true
+  }
+ }
+);
+
 const $=id=>document.getElementById(id);
 
 const permissionNames={
@@ -377,7 +399,7 @@ const permissionNames={
 const permissionKeys=Object.keys(permissionNames);
 let currentAdmins=[];
 let reportPeriod="day";
-let passwordRecoveryMode=false;
+let recoveryInitializing=false;
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
@@ -450,6 +472,13 @@ function showRecoveryForm(){
  clearMessage("recoveryMessage");
 }
 
+function showLoginForm(){
+ $("recoveryCard").classList.add("hidden");
+ $("dashboard").classList.add("hidden");
+ $("logoutBtn").classList.add("hidden");
+ $("loginCard").classList.remove("hidden");
+}
+
 async function saveNewManagerPassword(){
  const password=$("newManagerPassword").value;
  const confirmPassword=$("confirmManagerPassword").value;
@@ -469,7 +498,14 @@ async function saveNewManagerPassword(){
  button.textContent="پاشەکەوت دەکرێت...";
 
  try{
-  const {data,error}=await db.auth.updateUser({password:password});
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+
+  if(!sessionData.session){
+   throw new Error("لینکی گەڕاندنەوە پشتڕاست نەکراوەتەوە. داوای لینکێکی نوێ بکە.");
+  }
+
+  const {data,error}=await db.auth.updateUser({password});
   if(error)throw error;
 
   if(!data.user){
@@ -478,14 +514,13 @@ async function saveNewManagerPassword(){
 
   passwordRecoveryMode=false;
 
-  $("recoveryCard").classList.add("hidden");
-  $("loginCard").classList.remove("hidden");
-
   $("newManagerPassword").value="";
   $("confirmManagerPassword").value="";
   $("loginPassword").value="";
 
   await db.auth.signOut();
+
+  showLoginForm();
 
   showMessage(
    "loginMessage",
@@ -672,6 +707,11 @@ function showPasswordLink(containerId,link){
 // ------------------------------
 
 async function login(){
+ if(passwordRecoveryMode){
+  showRecoveryForm();
+  return;
+ }
+
  const email=$("loginEmail").value.trim();
  const password=$("loginPassword").value;
 
@@ -701,6 +741,8 @@ async function login(){
 }
 
 async function checkAccess(){
+ if(passwordRecoveryMode)return;
+
  try{
   await callManagerFunction(MANAGER_AUTH_URL,{action:"check"});
 
@@ -725,7 +767,7 @@ async function checkAccess(){
 
   await db.auth.signOut();
  }
-} // چاککردنەوەی هەڵەی قوس لێرەیە
+}
 
 // ------------------------------
 // PASSWORD RESET EMAIL
@@ -740,8 +782,11 @@ async function resetManagerPassword(){
  }
 
  try{
+  const redirectUrl=window.location.origin+
+   "/Kala-store/manager/";
+
   const {error}=await db.auth.resetPasswordForEmail(email,{
-   redirectTo:window.location.origin+window.location.pathname
+   redirectTo:redirectUrl
   });
 
   if(error)throw error;
@@ -1055,16 +1100,54 @@ db.auth.onAuthStateChange((event,session)=>{
 // ------------------------------
 
 async function startManager(){
- const {data,error}=await db.auth.getSession();
-
- if(error){
-  console.error(error);
-  return;
+ if(passwordRecoveryMode){
+  showRecoveryForm();
  }
 
- if(data.session){
-  if(passwordRecoveryMode)return;
-  await checkAccess();
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
+  if(passwordRecoveryMode){
+   showRecoveryForm();
+
+   if(data.session){
+    // Supabase لینکی Recovery ـی پرۆسێس کردووە.
+    // تەنها دوای دۆزینەوەی Session، پارامەتەرەکانی URL پاک دەکەینەوە.
+    window.history.replaceState(
+     {},
+     document.title,
+     window.location.origin+"/Kala-store/manager/"
+    );
+
+    clearMessage("recoveryMessage");
+   }else{
+    showMessage(
+     "recoveryMessage",
+     "لینکی گەڕاندنەوە پشتڕاست نەکرایەوە یان بەسەرچووە. تکایە داوای لینکێکی نوێ بکە.",
+     "error"
+    );
+   }
+
+   return;
+  }
+
+  if(data.session){
+   await checkAccess();
+  }
+
+ }catch(error){
+  console.error("KALA Manager start error:",error);
+
+  if(passwordRecoveryMode){
+   showRecoveryForm();
+   showMessage(
+    "recoveryMessage",
+    "کێشە لە پشتڕاستکردنەوەی لینکەکە هەیە: "+error.message,
+    "error"
+   );
+  }
  }
 }
 
