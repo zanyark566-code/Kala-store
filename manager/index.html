@@ -120,7 +120,7 @@ h3{font-size:15px}
  max-height:110px;overflow:auto
 }
 .small{padding:8px 11px;font-size:12px}
-#loginCard{max-width:430px;margin:45px auto}
+#loginCard,#recoveryCard{max-width:430px;margin:45px auto}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 
 .report-grid{
@@ -179,6 +179,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 
 <div class="container">
 
+<!-- LOGIN -->
 <section id="loginCard" class="card">
  <h2>چوونەژوورەوەی بەڕێوەبەر</h2>
  <p class="muted">بە ئەکاونتی Supabase بچۆ ژوورەوە.</p>
@@ -201,6 +202,38 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
  <div id="loginMessage"></div>
 </section>
 
+<!-- PASSWORD RECOVERY -->
+<section id="recoveryCard" class="card hidden">
+ <h2>دانانی پاسۆردی نوێ</h2>
+
+ <p class="muted">
+  پاسۆردێکی نوێ بۆ ئەکاونتی KALA Manager دابنێ.
+ </p>
+
+ <label>پاسوۆردی نوێ</label>
+ <input id="newManagerPassword"
+  type="password"
+  minlength="6"
+  autocomplete="new-password"
+  placeholder="پاسوۆردی نوێ">
+
+ <label>دووبارەکردنەوەی پاسوۆرد</label>
+ <input id="confirmManagerPassword"
+  type="password"
+  minlength="6"
+  autocomplete="new-password"
+  placeholder="پاسوۆردەکە دووبارە بنووسە">
+
+ <button id="savePasswordBtn"
+  style="width:100%"
+  onclick="saveNewManagerPassword()">
+  پاشەکەوتکردنی پاسۆردی نوێ
+ </button>
+
+ <div id="recoveryMessage"></div>
+</section>
+
+<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
 
  <div class="stats">
@@ -376,6 +409,7 @@ const permissionNames={
 const permissionKeys=Object.keys(permissionNames);
 let currentAdmins=[];
 let reportPeriod="day";
+let passwordRecoveryMode=false;
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
@@ -431,6 +465,91 @@ async function callManagerFunction(url,body){
  }
 
  return result;
+}
+
+// ------------------------------
+// PASSWORD RECOVERY
+// ------------------------------
+
+function showRecoveryForm(){
+ passwordRecoveryMode=true;
+
+ $("loginCard").classList.add("hidden");
+ $("dashboard").classList.add("hidden");
+ $("logoutBtn").classList.add("hidden");
+
+ $("recoveryCard").classList.remove("hidden");
+
+ clearMessage("recoveryMessage");
+}
+
+async function saveNewManagerPassword(){
+
+ const password=$("newManagerPassword").value;
+ const confirmPassword=$("confirmManagerPassword").value;
+
+ if(password.length<6){
+  showMessage(
+   "recoveryMessage",
+   "پاسوۆرد دەبێت لانیکەم 6 پیت بێت.",
+   "error"
+  );
+  return;
+ }
+
+ if(password!==confirmPassword){
+  showMessage(
+   "recoveryMessage",
+   "پاسوۆردەکان یەکسان نین.",
+   "error"
+  );
+  return;
+ }
+
+ const button=$("savePasswordBtn");
+ button.disabled=true;
+ button.textContent="پاشەکەوت دەکرێت...";
+
+ try{
+
+  const {data,error}=await db.auth.updateUser({
+   password:password
+  });
+
+  if(error)throw error;
+
+  if(!data.user){
+   throw new Error("نوێکردنەوەی پاسۆرد سەرکەوتوو نەبوو.");
+  }
+
+  passwordRecoveryMode=false;
+
+  $("recoveryCard").classList.add("hidden");
+  $("loginCard").classList.remove("hidden");
+
+  $("newManagerPassword").value="";
+  $("confirmManagerPassword").value="";
+  $("loginPassword").value="";
+
+  await db.auth.signOut();
+
+  showMessage(
+   "loginMessage",
+   "پاسوۆردەکەت بە سەرکەوتوویی نوێ کرایەوە. ئێستا بە پاسۆردی نوێ بچۆ ژوورەوە."
+  );
+
+ }catch(error){
+
+  showMessage(
+   "recoveryMessage",
+   "نەتوانرا پاسۆرد نوێ بکرێتەوە: "+error.message,
+   "error"
+  );
+
+ }finally{
+  button.disabled=false;
+  button.textContent="پاشەکەوتکردنی پاسۆردی نوێ";
+ }
 }
 
 // ------------------------------
@@ -574,7 +693,7 @@ function showPasswordLink(containerId,link){
  box.className="link-box";
 
  const heading=document.createElement("strong");
- heading.textContent="لینکی دانانی پاسوۆردی Firebase";
+ heading.textContent="لینکی دانانی پاسوۆرد";
 
  const note=document.createElement("p");
  note.className="muted";
@@ -604,6 +723,10 @@ function showPasswordLink(containerId,link){
  box.append(heading,note,linkText,button,status);
  $(containerId).replaceChildren(box);
 }
+
+// ------------------------------
+// LOGIN
+// ------------------------------
 
 async function login(){
  const email=$("loginEmail").value.trim();
@@ -645,6 +768,7 @@ async function checkAccess(){
   await callManagerFunction(MANAGER_AUTH_URL,{action:"check"});
 
   $("loginCard").classList.add("hidden");
+  $("recoveryCard").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
 
@@ -663,29 +787,47 @@ async function checkAccess(){
 
   await db.auth.signOut();
  }
-}
+
+// ------------------------------
+// PASSWORD RESET EMAIL
+// ------------------------------
 
 async function resetManagerPassword(){
  const email=$("loginEmail").value.trim();
 
  if(!email){
-  showMessage("loginMessage","سەرەتا ئیمەیڵ بنووسە.","error");
+  showMessage(
+   "loginMessage",
+   "سەرەتا ئیمەیڵەکەت بنووسە.",
+   "error"
+  );
   return;
  }
 
- const {error}=await db.auth.resetPasswordForEmail(email,{
-  redirectTo:window.location.origin+window.location.pathname
- });
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:window.location.origin+window.location.pathname
+  });
 
- if(error){
-  showMessage("loginMessage",error.message,"error");
- }else{
+  if(error)throw error;
+
   showMessage(
    "loginMessage",
-   "ئەگەر ئیمەیڵەکە هەبێت، ڕێنمایی نوێکردنەوەی پاسوۆرد دەنێردرێت."
+   "ئەگەر ئیمەیڵەکە هەبێت، لینکی نوێکردنەوەی پاسۆرد بۆت دەنێردرێت."
+  );
+
+ }catch(error){
+  showMessage(
+   "loginMessage",
+   "هەڵە: "+error.message,
+   "error"
   );
  }
 }
+
+// ------------------------------
+// ADD ADMIN
+// ------------------------------
 
 async function inviteAdmin(){
  const email=$("newEmail").value.trim().toLowerCase();
@@ -723,6 +865,10 @@ async function inviteAdmin(){
   $("inviteBtn").textContent="زیادکردنی ئەدمین";
  }
 }
+
+// ------------------------------
+// ADMIN LIST
+// ------------------------------
 
 async function loadAdmins(){
  $("adminsList").innerHTML=
@@ -964,49 +1110,84 @@ async function toggleAdmin(id){
  }
 }
 
+// ------------------------------
+// LOGOUT
+// ------------------------------
+
 async function logout(){
  await db.auth.signOut();
 
  $("dashboard").classList.add("hidden");
+ $("recoveryCard").classList.add("hidden");
  $("logoutBtn").classList.add("hidden");
  $("loginCard").classList.remove("hidden");
+
  $("loginPassword").value="";
+ passwordRecoveryMode=false;
 
  clearMessage("loginMessage");
 }
 
+// ------------------------------
+// AUTH STATE
+// ------------------------------
+
+db.auth.onAuthStateChange((event,session)=>{
+
+ if(event==="PASSWORD_RECOVERY"){
+  showRecoveryForm();
+  return;
+ }
+
+ if(event==="SIGNED_OUT"||!session){
+
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+
+  if(!passwordRecoveryMode){
+   $("recoveryCard").classList.add("hidden");
+   $("loginCard").classList.remove("hidden");
+  }
+ }
+});
+
+// ------------------------------
+// START MANAGER
+// ------------------------------
+
 async function startManager(){
+
  const {data,error}=await db.auth.getSession();
 
- if(error)return;
+ if(error){
+  console.error(error);
+  return;
+ }
 
  if(data.session){
+
+  // Recovery session must never be sent to manager access check.
+  if(passwordRecoveryMode)return;
+
   await checkAccess();
  }
 }
 
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"||!session){
-  $("dashboard").classList.add("hidden");
-  $("logoutBtn").classList.add("hidden");
-  $("loginCard").classList.remove("hidden");
- }
-});
-
 startManager();
+
 </script>
 
 <script>
 /* KALA Manager - independent PWA service worker */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register(
-      "/Kala-store/manager/sw.js?v=20261226",
-      { scope: "/Kala-store/manager/" }
-    ).catch(error => {
-      console.error("KALA Manager Service Worker:", error);
-    });
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register(
+   "/Kala-store/manager/sw.js?v=20261226",
+   {scope:"/Kala-store/manager/"}
+  ).catch(error=>{
+   console.error("KALA Manager Service Worker:",error);
   });
+ });
 }
 </script>
 
