@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087d49">
-
 <title>KALA Manager</title>
 
 <link rel="manifest" href="/Kala-store/manager/manifest.json">
@@ -123,6 +122,44 @@ h3{font-size:15px}
 .small{padding:8px 11px;font-size:12px}
 #loginCard{max-width:430px;margin:45px auto}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+
+.report-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:10px;margin-top:16px
+}
+.report-stat{
+ border:1px solid var(--border);border-radius:13px;
+ padding:16px;background:#f8fbf8
+}
+.report-stat strong{
+ display:block;font-size:23px;color:var(--g);
+ margin-top:8px;overflow-wrap:anywhere
+}
+.report-stat span{font-size:12px;color:var(--muted)}
+.report-stat.revenue{
+ background:linear-gradient(135deg,#e9f8ef,#f4fbf6);
+ border-color:#ccebd7
+}
+.period-buttons{
+ display:flex;gap:7px;flex-wrap:wrap;margin:12px 0
+}
+.period-buttons button{
+ flex:1;min-width:75px;padding:10px;font-size:13px
+}
+.period-buttons button.active{background:#20352b;color:white}
+.date-fields{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:10px
+}
+.report-date-label{font-size:13px;font-weight:bold}
+.report-range{
+ font-size:12px;color:var(--muted);margin-top:10px
+}
+@media(max-width:480px){
+ .logo{font-size:20px}
+ .card{padding:14px}
+ .report-stat strong{font-size:20px}
+}
 </style>
 </head>
 
@@ -181,6 +218,80 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   </div>
  </div>
 
+ <!-- REVENUE REPORT -->
+ <div class="card">
+  <h2>ڕاپۆرتی داهاتی KALA</h2>
+  <p class="muted">
+   داهاتی داواکارییە گەیەنراوەکان بە پێی بەروار.
+  </p>
+
+  <div class="period-buttons">
+   <button type="button" class="active"
+    data-period="day" onclick="selectReportPeriod('day',this)">
+    ئەمڕۆ
+   </button>
+   <button type="button"
+    data-period="week" onclick="selectReportPeriod('week',this)">
+    ئەم هەفتەیە
+   </button>
+   <button type="button"
+    data-period="month" onclick="selectReportPeriod('month',this)">
+    ئەم مانگە
+   </button>
+   <button type="button"
+    data-period="custom" onclick="selectReportPeriod('custom',this)">
+    بەرواری تایبەت
+   </button>
+  </div>
+
+  <div id="customDateFields" class="date-fields hidden">
+   <div>
+    <label class="report-date-label">لە بەرواری</label>
+    <input id="reportStart" type="date">
+   </div>
+   <div>
+    <label class="report-date-label">تا بەرواری</label>
+    <input id="reportEnd" type="date">
+   </div>
+  </div>
+
+  <div class="row">
+   <button id="reportBtn" onclick="loadRevenueReport()">
+    پیشاندانی ڕاپۆرت
+   </button>
+   <button class="secondary" onclick="loadRevenueReport()">
+    نوێکردنەوە
+   </button>
+  </div>
+
+  <div id="reportMessage"></div>
+
+  <div id="reportResults" class="hidden">
+   <div class="report-range" id="reportRange"></div>
+
+   <div class="report-grid">
+    <div class="report-stat revenue">
+     <span>کۆی داهات</span>
+     <strong id="reportRevenue">0</strong>
+     <span>دیناری عێراقی</span>
+    </div>
+
+    <div class="report-stat">
+     <span>داواکارییە گەیەنراوەکان</span>
+     <strong id="reportOrders">0</strong>
+     <span>داواکاری</span>
+    </div>
+
+    <div class="report-stat">
+     <span>کاڵای فرۆشراو</span>
+     <strong id="reportItems">0</strong>
+     <span>دانە</span>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <!-- ADD ADMIN -->
  <div class="card">
   <h2>زیادکردنی ئەدمینی نوێ</h2>
 
@@ -216,6 +327,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   <div id="inviteLink"></div>
  </div>
 
+ <!-- ADMIN LIST -->
  <div class="card">
   <div class="row">
    <div>
@@ -263,6 +375,7 @@ const permissionNames={
 
 const permissionKeys=Object.keys(permissionNames);
 let currentAdmins=[];
+let reportPeriod="day";
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
@@ -318,6 +431,137 @@ async function callManagerFunction(url,body){
  }
 
  return result;
+}
+
+// ------------------------------
+// REVENUE REPORT
+// ------------------------------
+
+function pad2(number){
+ return String(number).padStart(2,"0");
+}
+
+function localDateString(date){
+ return date.getFullYear()+"-"+pad2(date.getMonth()+1)+"-"+pad2(date.getDate());
+}
+
+function getReportDates(period){
+ const today=new Date();
+ const todayString=localDateString(today);
+
+ if(period==="day"){
+  return {start:todayString,end:todayString};
+ }
+
+ if(period==="week"){
+  const monday=new Date(today);
+  const day=today.getDay();
+  const difference=day===0?-6:1-day;
+  monday.setDate(today.getDate()+difference);
+
+  const sunday=new Date(monday);
+  sunday.setDate(monday.getDate()+6);
+
+  return {
+   start:localDateString(monday),
+   end:localDateString(sunday)
+  };
+ }
+
+ if(period==="month"){
+  const first=new Date(today.getFullYear(),today.getMonth(),1);
+  const last=new Date(today.getFullYear(),today.getMonth()+1,0);
+
+  return {
+   start:localDateString(first),
+   end:localDateString(last)
+  };
+ }
+
+ return {
+  start:$("reportStart").value,
+  end:$("reportEnd").value
+ };
+}
+
+function selectReportPeriod(period,button){
+ reportPeriod=period;
+
+ document.querySelectorAll(".period-buttons button")
+  .forEach(btn=>btn.classList.remove("active"));
+
+ button.classList.add("active");
+
+ $("customDateFields").classList.toggle(
+  "hidden",
+  period!=="custom"
+ );
+
+ if(period==="custom"){
+  const today=localDateString(new Date());
+  if(!$("reportStart").value)$("reportStart").value=today;
+  if(!$("reportEnd").value)$("reportEnd").value=today;
+ }
+
+ clearMessage("reportMessage");
+}
+
+function formatIQD(value){
+ return new Intl.NumberFormat("en-US",{
+  maximumFractionDigits:0
+ }).format(Number(value)||0)+" د.ع";
+}
+
+async function loadRevenueReport(){
+ const dates=getReportDates(reportPeriod);
+
+ if(!dates.start||!dates.end){
+  showMessage("reportMessage","تکایە هەردوو بەروارەکە دیاری بکە.","error");
+  return;
+ }
+
+ if(dates.start>dates.end){
+  showMessage("reportMessage","بەرواری دەستپێک نابێت لە بەرواری کۆتایی دواتر بێت.","error");
+  return;
+ }
+
+ const button=$("reportBtn");
+ button.disabled=true;
+ button.textContent="بارکردنی ڕاپۆرت...";
+
+ clearMessage("reportMessage");
+ $("reportResults").classList.add("hidden");
+
+ try{
+  const result=await callManagerFunction(
+   MANAGER_ADMINS_URL,
+   {
+    action:"revenue_report",
+    start:dates.start,
+    end:dates.end
+   }
+  );
+
+  $("reportRevenue").textContent=formatIQD(result.total_revenue);
+  $("reportOrders").textContent=
+   new Intl.NumberFormat("en-US").format(result.order_count||0);
+  $("reportItems").textContent=
+   new Intl.NumberFormat("en-US").format(result.item_count||0);
+
+  $("reportRange").textContent=
+   "ماوەی ڕاپۆرت: "+dates.start+" تا "+dates.end;
+
+  $("reportResults").classList.remove("hidden");
+ }catch(error){
+  showMessage(
+   "reportMessage",
+   "نەتوانرا ڕاپۆرت باربکرێت: "+error.message,
+   "error"
+  );
+ }finally{
+  button.disabled=false;
+  button.textContent="پیشاندانی ڕاپۆرت";
+ }
 }
 
 function showPasswordLink(containerId,link){
@@ -405,6 +649,7 @@ async function checkAccess(){
   $("logoutBtn").classList.remove("hidden");
 
   await loadAdmins();
+  await loadRevenueReport();
  }catch(error){
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
