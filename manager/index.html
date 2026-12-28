@@ -179,7 +179,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 
 <div class="container">
 
-<!-- LOGIN -->
 <section id="loginCard" class="card">
  <h2>چوونەژوورەوەی بەڕێوەبەر</h2>
  <p class="muted">بە ئەکاونتی Supabase بچۆ ژوورەوە.</p>
@@ -202,30 +201,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
  <div id="loginMessage"></div>
 </section>
 
-<!-- PASSWORD RECOVERY -->
 <section id="recoveryCard" class="card hidden">
  <h2>دانانی پاسۆردی نوێ</h2>
-
- <p class="muted">
-  پاسۆردێکی نوێ بۆ ئەکاونتی KALA Manager دابنێ.
- </p>
+ <p class="muted">پاسوۆردێکی نوێ بۆ ئەکاونتی KALA Manager دابنێ.</p>
 
  <label>پاسوۆردی نوێ</label>
- <input id="newManagerPassword"
-  type="password"
-  minlength="6"
-  autocomplete="new-password"
+ <input id="newManagerPassword" type="password"
+  minlength="6" autocomplete="new-password"
   placeholder="پاسوۆردی نوێ">
 
  <label>دووبارەکردنەوەی پاسوۆرد</label>
- <input id="confirmManagerPassword"
-  type="password"
-  minlength="6"
-  autocomplete="new-password"
+ <input id="confirmManagerPassword" type="password"
+  minlength="6" autocomplete="new-password"
   placeholder="پاسوۆردەکە دووبارە بنووسە">
 
- <button id="savePasswordBtn"
-  style="width:100%"
+ <button id="savePasswordBtn" style="width:100%"
   onclick="saveNewManagerPassword()">
   پاشەکەوتکردنی پاسۆردی نوێ
  </button>
@@ -233,7 +223,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
  <div id="recoveryMessage"></div>
 </section>
 
-<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
 
  <div class="stats">
@@ -251,30 +240,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   </div>
  </div>
 
- <!-- REVENUE REPORT -->
  <div class="card">
   <h2>ڕاپۆرتی داهاتی KALA</h2>
-  <p class="muted">
-   داهاتی داواکارییە گەیەنراوەکان بە پێی بەروار.
-  </p>
+  <p class="muted">داهاتی داواکارییە گەیەنراوەکان بە پێی بەروار.</p>
 
   <div class="period-buttons">
    <button type="button" class="active"
-    data-period="day" onclick="selectReportPeriod('day',this)">
-    ئەمڕۆ
-   </button>
+    data-period="day" onclick="selectReportPeriod('day',this)">ئەمڕۆ</button>
    <button type="button"
-    data-period="week" onclick="selectReportPeriod('week',this)">
-    ئەم هەفتەیە
-   </button>
+    data-period="week" onclick="selectReportPeriod('week',this)">ئەم هەفتەیە</button>
    <button type="button"
-    data-period="month" onclick="selectReportPeriod('month',this)">
-    ئەم مانگە
-   </button>
+    data-period="month" onclick="selectReportPeriod('month',this)">ئەم مانگە</button>
    <button type="button"
-    data-period="custom" onclick="selectReportPeriod('custom',this)">
-    بەرواری تایبەت
-   </button>
+    data-period="custom" onclick="selectReportPeriod('custom',this)">بەرواری تایبەت</button>
   </div>
 
   <div id="customDateFields" class="date-fields hidden">
@@ -289,32 +267,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   </div>
 
   <div class="row">
-   <button id="reportBtn" onclick="loadRevenueReport()">
-    پیشاندانی ڕاپۆرت
-   </button>
-   <button class="secondary" onclick="loadRevenueReport()">
-    نوێکردنەوە
-   </button>
+   <button id="reportBtn" onclick="loadRevenueReport()">پیشاندانی ڕاپۆرت</button>
+   <button class="secondary" onclick="loadRevenueReport()">نوێکردنەوە</button>
   </div>
 
   <div id="reportMessage"></div>
 
   <div id="reportResults" class="hidden">
    <div class="report-range" id="reportRange"></div>
-
    <div class="report-grid">
     <div class="report-stat revenue">
      <span>کۆی داهات</span>
      <strong id="reportRevenue">0</strong>
      <span>دیناری عێراقی</span>
     </div>
-
     <div class="report-stat">
      <span>داواکارییە گەیەنراوەکان</span>
      <strong id="reportOrders">0</strong>
      <span>داواکاری</span>
     </div>
-
     <div class="report-stat">
      <span>کاڵای فرۆشراو</span>
      <strong id="reportItems">0</strong>
@@ -324,7 +295,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   </div>
  </div>
 
- <!-- ADD ADMIN -->
  <div class="card">
   <h2>زیادکردنی ئەدمینی نوێ</h2>
 
@@ -360,7 +330,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   <div id="inviteLink"></div>
  </div>
 
- <!-- ADMIN LIST -->
  <div class="card">
   <div class="row">
    <div>
@@ -371,7 +340,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
     <button class="secondary" onclick="loadAdmins()">نوێکردنەوە</button>
    </div>
   </div>
-
   <div id="listMessage"></div>
   <div id="adminsList"></div>
  </div>
@@ -477,32 +445,22 @@ function showRecoveryForm(){
  $("loginCard").classList.add("hidden");
  $("dashboard").classList.add("hidden");
  $("logoutBtn").classList.add("hidden");
-
  $("recoveryCard").classList.remove("hidden");
 
  clearMessage("recoveryMessage");
 }
 
 async function saveNewManagerPassword(){
-
  const password=$("newManagerPassword").value;
  const confirmPassword=$("confirmManagerPassword").value;
 
  if(password.length<6){
-  showMessage(
-   "recoveryMessage",
-   "پاسوۆرد دەبێت لانیکەم 6 پیت بێت.",
-   "error"
-  );
+  showMessage("recoveryMessage","پاسوۆرد دەبێت لانیکەم 6 پیت بێت.","error");
   return;
  }
 
  if(password!==confirmPassword){
-  showMessage(
-   "recoveryMessage",
-   "پاسوۆردەکان یەکسان نین.",
-   "error"
-  );
+  showMessage("recoveryMessage","پاسوۆردەکان یەکسان نین.","error");
   return;
  }
 
@@ -511,11 +469,7 @@ async function saveNewManagerPassword(){
  button.textContent="پاشەکەوت دەکرێت...";
 
  try{
-
-  const {data,error}=await db.auth.updateUser({
-   password:password
-  });
-
+  const {data,error}=await db.auth.updateUser({password:password});
   if(error)throw error;
 
   if(!data.user){
@@ -539,13 +493,11 @@ async function saveNewManagerPassword(){
   );
 
  }catch(error){
-
   showMessage(
    "recoveryMessage",
    "نەتوانرا پاسۆرد نوێ بکرێتەوە: "+error.message,
    "error"
   );
-
  }finally{
   button.disabled=false;
   button.textContent="پاشەکەوتکردنی پاسۆردی نوێ";
@@ -611,10 +563,7 @@ function selectReportPeriod(period,button){
 
  button.classList.add("active");
 
- $("customDateFields").classList.toggle(
-  "hidden",
-  period!=="custom"
- );
+ $("customDateFields").classList.toggle("hidden",period!=="custom");
 
  if(period==="custom"){
   const today=localDateString(new Date());
@@ -667,16 +616,11 @@ async function loadRevenueReport(){
   $("reportItems").textContent=
    new Intl.NumberFormat("en-US").format(result.item_count||0);
 
-  $("reportRange").textContent=
-   "ماوەی ڕاپۆرت: "+dates.start+" تا "+dates.end;
-
+  $("reportRange").textContent="ماوەی ڕاپۆرت: "+dates.start+" تا "+dates.end;
   $("reportResults").classList.remove("hidden");
+
  }catch(error){
-  showMessage(
-   "reportMessage",
-   "نەتوانرا ڕاپۆرت باربکرێت: "+error.message,
-   "error"
-  );
+  showMessage("reportMessage","نەتوانرا ڕاپۆرت باربکرێت: "+error.message,"error");
  }finally{
   button.disabled=false;
   button.textContent="پیشاندانی ڕاپۆرت";
@@ -697,8 +641,7 @@ function showPasswordLink(containerId,link){
 
  const note=document.createElement("p");
  note.className="muted";
- note.textContent=
-  "ئەم لینکە بە ئیمەیڵ نانێردرێت؛ بە شێوەیەکی پارێزراو بینێرە.";
+ note.textContent="ئەم لینکە بە ئیمەیڵ نانێردرێت؛ بە شێوەیەکی پارێزراو بینێرە.";
 
  const linkText=document.createElement("div");
  linkText.className="link-text";
@@ -742,20 +685,14 @@ async function login(){
  clearMessage("loginMessage");
 
  try{
-  const {data,error}=await db.auth.signInWithPassword({
-   email,password
-  });
-
+  const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error)throw error;
   if(!data.session)throw new Error("چوونەژوورەوە تەواو نەبوو.");
 
   await checkAccess();
+
  }catch(error){
-  showMessage(
-   "loginMessage",
-   "چوونەژوورەوە سەرکەوتوو نەبوو: "+error.message,
-   "error"
-  );
+  showMessage("loginMessage","چوونەژوورەوە سەرکەوتوو نەبوو: "+error.message,"error");
   await db.auth.signOut();
  }finally{
   $("loginBtn").disabled=false;
@@ -774,6 +711,7 @@ async function checkAccess(){
 
   await loadAdmins();
   await loadRevenueReport();
+
  }catch(error){
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
@@ -787,6 +725,7 @@ async function checkAccess(){
 
   await db.auth.signOut();
  }
+} // چاککردنەوەی هەڵەی قوس لێرەیە
 
 // ------------------------------
 // PASSWORD RESET EMAIL
@@ -796,11 +735,7 @@ async function resetManagerPassword(){
  const email=$("loginEmail").value.trim();
 
  if(!email){
-  showMessage(
-   "loginMessage",
-   "سەرەتا ئیمەیڵەکەت بنووسە.",
-   "error"
-  );
+  showMessage("loginMessage","سەرەتا ئیمەیڵەکەت بنووسە.","error");
   return;
  }
 
@@ -817,11 +752,7 @@ async function resetManagerPassword(){
   );
 
  }catch(error){
-  showMessage(
-   "loginMessage",
-   "هەڵە: "+error.message,
-   "error"
-  );
+  showMessage("loginMessage","هەڵە: "+error.message,"error");
  }
 }
 
@@ -858,6 +789,7 @@ async function inviteAdmin(){
 
   $("newEmail").value="";
   await loadAdmins();
+
  }catch(error){
   showMessage("inviteMessage","هەڵە: "+error.message,"error");
  }finally{
@@ -871,28 +803,18 @@ async function inviteAdmin(){
 // ------------------------------
 
 async function loadAdmins(){
- $("adminsList").innerHTML=
-  '<p class="muted">لیست نوێ دەکرێتەوە...</p>';
-
+ $("adminsList").innerHTML='<p class="muted">لیست نوێ دەکرێتەوە...</p>';
  clearMessage("listMessage");
 
  try{
-  const result=await callManagerFunction(
-   MANAGER_ADMINS_URL,
-   {action:"list"}
-  );
+  const result=await callManagerFunction(MANAGER_ADMINS_URL,{action:"list"});
 
-  currentAdmins=Array.isArray(result.admins)
-   ?result.admins:[];
-
+  currentAdmins=Array.isArray(result.admins)?result.admins:[];
   renderAdmins();
+
  }catch(error){
   $("adminsList").innerHTML="";
-  showMessage(
-   "listMessage",
-   "نەتوانرا لیست باربکرێت: "+error.message,
-   "error"
-  );
+  showMessage("listMessage","نەتوانرا لیست باربکرێت: "+error.message,"error");
  }
 }
 
@@ -906,8 +828,7 @@ function renderAdmins(){
   currentAdmins.filter(a=>a.firebase_synced===true).length;
 
  if(!currentAdmins.length){
-  $("adminsList").innerHTML=
-   '<p class="muted">هیچ ئەدمینێک نییە.</p>';
+  $("adminsList").innerHTML='<p class="muted">هیچ ئەدمینێک نییە.</p>';
   return;
  }
 
@@ -916,8 +837,7 @@ function renderAdmins(){
   const email=escapeHTML(admin.email);
   const isOwner=admin.role==="owner";
 
-  const permissions=Array.isArray(admin.permissions)
-   ?admin.permissions:[];
+  const permissions=Array.isArray(admin.permissions)?admin.permissions:[];
 
   const permissionHTML=permissions.map(p=>
    `<span class="pill">${escapeHTML(permissionNames[p]||p)}</span>`
@@ -950,34 +870,26 @@ function renderAdmins(){
    <div class="admin" data-admin-id="${id}">
     <div class="admin-top">
      <div class="email">${email}</div>
-     <div class="pills">
-      ${roleHTML}${activeHTML}${firebaseHTML}
-     </div>
+     <div class="pills">${roleHTML}${activeHTML}${firebaseHTML}</div>
     </div>
 
     <div class="muted">مۆڵەتەکان:</div>
-    <div class="pills">
-     ${permissionHTML||"هیچ مۆڵەتێک نییە"}
-    </div>
+    <div class="pills">${permissionHTML||"هیچ مۆڵەتێک نییە"}</div>
 
     ${isOwner?`
      <p class="muted">ئەکاونتی خاوەنە؛ لێرە ناگۆڕدرێت.</p>
     `:`
      <label>ڕۆڵ</label>
      <select class="edit-role" data-id="${id}">
-      <option value="admin"
-       ${admin.role==="admin"?"selected":""}>Admin</option>
-      <option value="manager"
-       ${admin.role==="manager"?"selected":""}>Manager</option>
+      <option value="admin" ${admin.role==="admin"?"selected":""}>Admin</option>
+      <option value="manager" ${admin.role==="manager"?"selected":""}>Manager</option>
      </select>
 
      <label>مۆڵەتەکان</label>
      <div class="permission-list">${checks}</div>
 
      <div class="row">
-      <button onclick="saveAdmin('${id}')">
-       پاشەکەوتکردنی مۆڵەتەکان
-      </button>
+      <button onclick="saveAdmin('${id}')">پاشەکەوتکردنی مۆڵەتەکان</button>
       <button class="${admin.is_active?"danger":"secondary"}"
        onclick="toggleAdmin('${id}')">
        ${admin.is_active?"ناچالاککردن":"چالاککردن"}
@@ -992,10 +904,7 @@ function renderAdmins(){
 }
 
 async function saveAdmin(id){
- const card=document.querySelector(
-  `.admin[data-admin-id="${CSS.escape(id)}"]`
- );
-
+ const card=document.querySelector(`.admin[data-admin-id="${CSS.escape(id)}"]`);
  if(!card)return;
 
  const role=card.querySelector(".edit-role").value;
@@ -1007,20 +916,16 @@ async function saveAdmin(id){
  const current=currentAdmins.find(a=>a.id===id);
  const resultBox=$("admin-result-"+id);
 
- resultBox.innerHTML=
-  '<div class="message warning">Firebase چاک دەکرێتەوە...</div>';
+ resultBox.innerHTML='<div class="message warning">Firebase چاک دەکرێتەوە...</div>';
 
  try{
-  const result=await callManagerFunction(
-   MANAGER_ADMINS_URL,
-   {
-    action:"update",
-    id,
-    role,
-    permissions,
-    is_active:current?.is_active===true
-   }
-  );
+  const result=await callManagerFunction(MANAGER_ADMINS_URL,{
+   action:"update",
+   id,
+   role,
+   permissions,
+   is_active:current?.is_active===true
+  });
 
   resultBox.innerHTML=
    '<div class="message success">مۆڵەتەکان پاشەکەوت کران و Firebase هاوتاکرا.</div>';
@@ -1028,21 +933,17 @@ async function saveAdmin(id){
   if(result.password_setup_link){
    const linkBox=document.createElement("div");
    resultBox.appendChild(linkBox);
-   showPasswordLinkInElement(
-    linkBox,
-    result.password_setup_link
-   );
+   showPasswordLinkInElement(linkBox,result.password_setup_link);
   }
 
   if(result.password_link_error){
-   resultBox.innerHTML+=
-    '<div class="message warning">لینکی پاسوۆرد دروست نەکرا.</div>';
+   resultBox.innerHTML+='<div class="message warning">لینکی پاسۆرد دروست نەکرا.</div>';
   }
 
   await loadAdmins();
+
  }catch(error){
-  resultBox.innerHTML=
-   `<div class="message error">${escapeHTML(error.message)}</div>`;
+  resultBox.innerHTML=`<div class="message error">${escapeHTML(error.message)}</div>`;
  }
 }
 
@@ -1091,8 +992,7 @@ async function toggleAdmin(id){
  ))return;
 
  const resultBox=$("admin-result-"+id);
- resultBox.innerHTML=
-  '<div class="message warning">چاوەڕێ بکە...</div>';
+ resultBox.innerHTML='<div class="message warning">چاوەڕێ بکە...</div>';
 
  try{
   await callManagerFunction(MANAGER_ADMINS_URL,{
@@ -1104,9 +1004,9 @@ async function toggleAdmin(id){
   });
 
   await loadAdmins();
+
  }catch(error){
-  resultBox.innerHTML=
-   `<div class="message error">${escapeHTML(error.message)}</div>`;
+  resultBox.innerHTML=`<div class="message error">${escapeHTML(error.message)}</div>`;
  }
 }
 
@@ -1140,7 +1040,6 @@ db.auth.onAuthStateChange((event,session)=>{
  }
 
  if(event==="SIGNED_OUT"||!session){
-
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
 
@@ -1156,7 +1055,6 @@ db.auth.onAuthStateChange((event,session)=>{
 // ------------------------------
 
 async function startManager(){
-
  const {data,error}=await db.auth.getSession();
 
  if(error){
@@ -1165,10 +1063,7 @@ async function startManager(){
  }
 
  if(data.session){
-
-  // Recovery session must never be sent to manager access check.
   if(passwordRecoveryMode)return;
-
   await checkAccess();
  }
 }
@@ -1179,7 +1074,7 @@ startManager();
 
 <script>
 /* KALA Manager - independent PWA service worker */
-if ("serviceWorker" in navigator) {
+if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register(
    "/Kala-store/manager/sw.js?v=20261226",
