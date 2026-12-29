@@ -167,13 +167,35 @@ header{
  display:block;cursor:pointer;transition:transform .3s ease;
 }
 .product:hover img{transform:scale(1.04)}
+.discount-badge{
+ position:absolute;top:10px;inset-inline-end:10px;z-index:2;
+ background:linear-gradient(135deg,#e11d48,#f97316);
+ color:#fff;font-size:11px;font-weight:900;
+ padding:4px 9px;border-radius:999px;
+ box-shadow:0 4px 12px rgba(225,29,72,.28);
+ letter-spacing:.2px;
+}
 .product-info{padding:14px;display:flex;flex-direction:column;flex:1;border-top:1px solid #f1f5f9}
 .product h3{
  font-size:14px;font-weight:700;margin:0 0 8px;min-height:42px;
  color:var(--dark);overflow-wrap:anywhere;line-height:1.5;
  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-.price{color:var(--green);font-weight:900;margin-bottom:12px;font-size:16px}
+.price{
+ color:var(--green);font-weight:900;margin-bottom:12px;font-size:16px;
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;
+}
+.old-price{
+ color:#94a3b8;font-weight:600;font-size:12.5px;
+ text-decoration:line-through;
+}
+.detail-price-wrap{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 12px;
+}
+.detail-discount-badge{
+ background:#fff1f2;color:var(--pink);border:1px solid #fecdd3;
+ font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;
+}
 .add{
  width:100%;border:0;background:linear-gradient(135deg,#0f172a,#2563eb);
  color:white;padding:11px 8px;border-radius:14px;font-weight:700;font-size:13px;
@@ -655,7 +677,8 @@ const T={
   product:"کاڵا",language:"🌐 العربية",namePlaceholder:"ناوی خۆت بنووسە",
   addressPlaceholder:"پارێزگا، شار، گەڕەک و ناونیشان",
   copyOrderId:"کۆپیکردنی ژمارەی داواکاری",
-  copied:"کۆپی کرا ✓"
+  copied:"کۆپی کرا ✓",
+  discountLabel:"داشکاندن"
  },
  ar:{
   cart:"السلة",welcome:"✨ أهلاً بك في سوق KALA",
@@ -692,7 +715,8 @@ const T={
   product:"منتج",language:"🌐 کوردی",namePlaceholder:"اكتب اسمك",
   addressPlaceholder:"المحافظة، المدينة، الحي والعنوان",
   copyOrderId:"نسخ رقم الطلب",
-  copied:"تم النسخ ✓"
+  copied:"تم النسخ ✓",
+  discountLabel:"خصم"
  }
 };
 
@@ -867,6 +891,17 @@ function priceNumber(value){
  return Number.isFinite(n)?n:0;
 }
 
+function getDiscountInfo(p){
+ const price=priceNumber(p.price);
+ const rawOld=p.oldPrice ?? p.old_price ?? p.compareAtPrice ?? p.compare_at_price;
+ const oldPrice=priceNumber(rawOld);
+ if(oldPrice>price && price>0){
+  const percent=Math.round(((oldPrice-price)/oldPrice)*100);
+  if(percent>0)return {hasDiscount:true,oldPrice,percent};
+ }
+ return {hasDiscount:false,oldPrice:0,percent:0};
+}
+
 function safeImage(value){
  const url=String(value||"").trim();
  return /^https?:\/\/[^ ]+$/i.test(url)?url:"";
@@ -1000,14 +1035,19 @@ function renderProducts(){
   const images=productImages(p);
   const liked=favorites.includes(p.id);
   const name=productName(p);
+  const discount=getDiscountInfo(p);
 
   return `
    <article class="product">
     <button class="favorite-btn ${liked?"liked":""}" data-favorite="${safeText(p.id)}" aria-label="favorite">${liked?"♥":"♡"}</button>
+    ${discount.hasDiscount?`<span class="discount-badge">-${discount.percent}%</span>`:""}
     ${imageHTML(images[0]||FALLBACK_IMAGE,name,`loading="lazy" data-detail="${safeText(p.id)}"`)}
     <div class="product-info">
      <h3>${safeText(name)}</h3>
-     <div class="price">${money(priceNumber(p.price))}</div>
+     <div class="price">
+      <span>${money(priceNumber(p.price))}</span>
+      ${discount.hasDiscount?`<span class="old-price">${money(discount.oldPrice)}</span>`:""}
+     </div>
      <button class="add" data-id="${safeText(p.id)}">${tr("add")}</button>
      <button class="details-btn" data-detail="${safeText(p.id)}">${tr("detailsButton")}</button>
     </div>
@@ -1065,6 +1105,7 @@ function renderProductDetails(){
  const description=productDescription(p);
  const currentImage=images[detailImageIndex]||FALLBACK_IMAGE;
  const hasMultiple=images.length>1;
+ const discount=getDiscountInfo(p);
 
  $("detailContent").innerHTML=`
   <div class="detail-gallery" id="detailGallery">
@@ -1090,7 +1131,13 @@ function renderProductDetails(){
   `:""}
 
   <h3>${safeText(name)}</h3>
-  <div class="price">${money(priceNumber(p.price))}</div>
+  <div class="detail-price-wrap">
+   <div class="price" style="margin:0">
+    <span>${money(priceNumber(p.price))}</span>
+    ${discount.hasDiscount?`<span class="old-price">${money(discount.oldPrice)}</span>`:""}
+   </div>
+   ${discount.hasDiscount?`<span class="detail-discount-badge">${tr("discountLabel")} ${discount.percent}%</span>`:""}
+  </div>
   <div class="detail-description">${safeText(description||tr("noDescription"))}</div>
   <button class="detail-button" id="detailAdd">${tr("add")}</button>`;
 
@@ -1187,19 +1234,25 @@ function updateCart(){
  if(!cart.length){
   $("cartItems").innerHTML=`<div class="empty">${tr("emptyCart")}</div>`;
  }else{
-  $("cartItems").innerHTML=cart.map(p=>`
+  $("cartItems").innerHTML=cart.map(p=>{
+   const discount=getDiscountInfo(p);
+   return `
    <div class="cart-item">
     ${imageHTML(productImages(p)[0]||FALLBACK_IMAGE,productName(p))}
     <div class="cart-item-info">
      <strong>${safeText(productName(p))}</strong>
-     <div>${money(priceNumber(p.price))}</div>
+     <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
+      <span>${money(priceNumber(p.price))}</span>
+      ${discount.hasDiscount?`<span class="old-price">${money(discount.oldPrice)}</span>`:""}
+     </div>
      <div class="qty">
       <button data-id="${safeText(p.id)}" data-change="-1">−</button>
       <span>${p.qty}</span>
       <button data-id="${safeText(p.id)}" data-change="1">+</button>
      </div>
     </div>
-   </div>`).join("");
+   </div>`;
+  }).join("");
 
   $("cartItems").querySelectorAll("[data-change]").forEach(btn=>{
    btn.addEventListener("click",()=>changeQty(btn.dataset.id,Number(btn.dataset.change)));
