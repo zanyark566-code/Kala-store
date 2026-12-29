@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
@@ -245,7 +244,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;border-t
  background:linear-gradient(120deg,#4389D8,#9272D8);
  color:white;font-size:16px;font-weight:bold;box-shadow:0 5px 14px #263b5225;
 }
-.message{text-align:center;padding:12px;color:var(--green);line-height:1.8}
+.message{text-align:center;padding:12px;color:var(--green);line-height:1.8;overflow-wrap:anywhere}
 
 /* PRODUCT GALLERY */
 #detailModal{
@@ -347,6 +346,11 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;border-t
 .tracking-status{display:inline-block;padding:4px 12px;border-radius:20px;background:#fff3d9;color:#936400;font-weight:bold;font-size:13px}
 .tracking-items{border-top:1px solid #eee;margin-top:10px;padding-top:8px;font-size:13px}
 .tracking-error{color:#b42318;background:#fff1f0;padding:10px;border-radius:10px;line-height:1.8;margin-top:10px}
+.order-id-copy{
+ direction:ltr;text-align:center;font-weight:bold;
+ overflow-wrap:anywhere;word-break:break-all;
+ margin:8px 0;color:var(--dark);
+}
 
 /* RESPONSIVE */
 @media(max-width:400px){
@@ -462,12 +466,21 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;border-t
 
   <div class="tracking-box">
    <h3>📦 <span data-i18n="tracking">شوێنکەوتنی داواکاری</span></h3>
-   <p data-i18n="trackingInfo">بۆ بینینی دۆخی داواکارییەکانت، ناوی تەواو و ژمارەی مۆبایل بنووسە.</p>
+   <p data-i18n="trackingInfo">بۆ بینینی دۆخی داواکارییەکەت، ژمارەی مۆبایل و ژمارەی داواکاری بنووسە.</p>
+
    <form id="trackingForm">
     <div class="field">
-     <label data-i18n="fullName">ناوی تەواو</label>
-     <input id="trackName" required maxlength="80" placeholder="ناوی خۆت">
+     <label data-i18n="orderIdLabel">ژمارەی داواکاری (Order ID)</label>
+     <input
+      id="trackOrderId"
+      type="text"
+      required
+      maxlength="150"
+      placeholder="ژمارەی داواکاری"
+      autocomplete="off"
+     >
     </div>
+
     <div class="field">
      <label data-i18n="phone">ژمارەی مۆبایل</label>
      <div class="phone-box">
@@ -475,8 +488,10 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;border-t
       <input id="trackPhone" type="tel" inputmode="numeric" maxlength="9" minlength="9" pattern="[0-9]{9}" placeholder="xxxxxxxxx" required>
      </div>
     </div>
+
     <button class="checkout" id="trackButton" type="submit" data-i18n="trackButton">گەڕان بەدوای داواکاری</button>
    </form>
+
    <div id="trackingResults"></div>
   </div>
  </div>
@@ -570,7 +585,9 @@ const T={
   emptyCart:"سەبەتەکەت بەتاڵە.",grandTotal:"کۆی گشتی:",
   subtotal:"کۆی نرخی کاڵاکان:",delivery:"کرێی گەیاندن:",
   checkout:"تەواوکردنی داواکاری",tracking:"شوێنکەوتنی داواکاری",
-  trackingInfo:"بۆ بینینی دۆخی داواکارییەکانت، ناوی تەواو و ژمارەی مۆبایل بنووسە.",
+  trackingInfo:"بۆ بینینی دۆخی داواکارییەکەت، ژمارەی مۆبایل و ژمارەی داواکاری بنووسە.",
+  orderIdLabel:"ژمارەی داواکاری (Order ID)",
+  orderIdPlaceholder:"ژمارەی داواکاری",
   fullName:"ناوی تەواو",phone:"ژمارەی مۆبایل",
   trackButton:"گەڕان بەدوای داواکاری",orderTitle:"تۆمارکردنی داواکاری",
   address:"ناونیشانی گەیاندن",sendOrder:"ناردنی داواکاری",
@@ -579,15 +596,17 @@ const T={
   emptyCartAlert:"سەبەتەکە بەتاڵە.",phoneError:"تکایە 9 ژمارەی دوای 07 بنووسە.",
   orderSuccess:"داواکارییەکەت بە سەرکەوتوویی تۆمارکرا ✓",
   orderError:"ناردنی داواکاری سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەوە.",
-  trackError:"تکایە ناو و ژمارەی مۆبایل بە دروستی بنووسە.",
-  noOrders:"هیچ داواکارییەک بەو ناو و ژمارەیە نەدۆزرایەوە.",
-  trackingFail:"نەتوانرا داواکارییەکان بهێنرێن. تکایە دووبارە هەوڵ بدەوە.",
+  trackError:"تکایە ژمارەی داواکاری و ژمارەی مۆبایل بە دروستی بنووسە.",
+  noOrders:"داواکارییەکە نەدۆزرایەوە. ژمارەی داواکاری و مۆبایل بپشکنە.",
+  trackingFail:"نەتوانرا داواکارییەکە بهێنرێت. تکایە دووبارە هەوڵ بدەوە.",
   loadingError:"هەڵە لە بارکردنی کاڵاکان. Firebase و Rules بپشکنە.",
   order:"داواکاری",name:"ناو",date:"بەروار",status:"دۆخ",
   items:"کاڵاکان:",pending:"چاوەڕوانی",confirmed:"پەسەندکراو",
   shipped:"نێردراوە",delivered:"گەیشتووە",cancelled:"هەڵوەشێنراوەتەوە",
   product:"کاڵا",language:"🌐 العربية",namePlaceholder:"ناوی خۆت بنووسە",
-  addressPlaceholder:"پارێزگا، شار، گەڕەک و ناونیشان"
+  addressPlaceholder:"پارێزگا، شار، گەڕەک و ناونیشان",
+  copyOrderId:"کۆپیکردنی ژمارەی داواکاری",
+  copied:"کۆپی کرا ✓"
  },
  ar:{
   cart:"السلة",welcome:"✨ أهلاً بك في سوق KALA",
@@ -603,7 +622,9 @@ const T={
   emptyCart:"سلتك فارغة.",grandTotal:"المجموع الكلي:",
   subtotal:"مجموع أسعار المنتجات:",delivery:"أجرة التوصيل:",
   checkout:"إتمام الطلب",tracking:"تتبع الطلب",
-  trackingInfo:"لمعرفة حالة طلباتك، أدخل اسمك الكامل ورقم هاتفك.",
+  trackingInfo:"لمعرفة حالة طلبك، أدخل رقم الهاتف ورقم الطلب.",
+  orderIdLabel:"رقم الطلب (Order ID)",
+  orderIdPlaceholder:"أدخل رقم الطلب",
   fullName:"الاسم الكامل",phone:"رقم الهاتف",
   trackButton:"البحث عن الطلب",orderTitle:"تسجيل الطلب",
   address:"عنوان التوصيل",sendOrder:"إرسال الطلب",
@@ -612,15 +633,17 @@ const T={
   emptyCartAlert:"السلة فارغة.",phoneError:"يرجى إدخال 9 أرقام بعد 07.",
   orderSuccess:"تم تسجيل طلبك بنجاح ✓",
   orderError:"لم يتم إرسال الطلب. يرجى المحاولة مرة أخرى.",
-  trackError:"يرجى إدخال الاسم ورقم الهاتف بشكل صحيح.",
-  noOrders:"لم يتم العثور على طلب بهذا الاسم والرقم.",
-  trackingFail:"تعذر تحميل الطلبات. يرجى المحاولة مرة أخرى.",
+  trackError:"يرجى إدخال رقم الطلب ورقم الهاتف بشكل صحيح.",
+  noOrders:"لم يتم العثور على الطلب. تحقق من رقم الطلب والهاتف.",
+  trackingFail:"تعذر تحميل الطلب. يرجى المحاولة مرة أخرى.",
   loadingError:"حدث خطأ أثناء تحميل المنتجات. تحقق من Firebase و Rules.",
   order:"الطلب",name:"الاسم",date:"التاريخ",status:"الحالة",
   items:"المنتجات:",pending:"قيد الانتظار",confirmed:"تم التأكيد",
   shipped:"تم الشحن",delivered:"تم التوصيل",cancelled:"ملغي",
   product:"منتج",language:"🌐 کوردی",namePlaceholder:"اكتب اسمك",
-  addressPlaceholder:"المحافظة، المدينة، الحي والعنوان"
+  addressPlaceholder:"المحافظة، المدينة، الحي والعنوان",
+  copyOrderId:"نسخ رقم الطلب",
+  copied:"تم النسخ ✓"
  }
 };
 
@@ -748,7 +771,7 @@ function applyLanguage(){
  });
 
  $("search").placeholder=tr("search");
- $("trackName").placeholder=tr("namePlaceholder");
+ $("trackOrderId").placeholder=tr("orderIdPlaceholder");
  $("customerName").placeholder=tr("namePlaceholder");
  $("customerAddress").placeholder=tr("addressPlaceholder");
  $("sectionTitle").textContent=favoritesOnly?tr("favorites"):tr("products");
@@ -1221,11 +1244,34 @@ $("orderForm").addEventListener("submit",async e=>{
  };
 
  try{
-  await addDoc(collection(db,"orders"),order);
+  // Save the order and keep its Firestore document ID.
+  const orderRef=await addDoc(collection(db,"orders"),order);
+
   cart=[];
   updateCart();
   $("orderForm").reset();
-  message.textContent=tr("orderSuccess");
+
+  // Show the order ID so the customer can track this order later.
+  message.innerHTML=`
+   <div>${tr("orderSuccess")}</div>
+   <div style="margin-top:10px;background:#eaf3ff;padding:12px;border-radius:12px">
+    <strong>${tr("orderIdLabel")}:</strong>
+    <div class="order-id-copy">${safeText(orderRef.id)}</div>
+    <button type="button" id="copyOrderId" class="checkout">
+     ${tr("copyOrderId")}
+    </button>
+   </div>
+  `;
+
+  $("copyOrderId").addEventListener("click",async()=>{
+   try{
+    await navigator.clipboard.writeText(orderRef.id);
+    $("copyOrderId").textContent=tr("copied");
+   }catch(error){
+    console.error("Copy error:",error);
+    $("copyOrderId").textContent=orderRef.id;
+   }
+  });
 
  }catch(error){
   console.error("Order error:",error);
@@ -1252,12 +1298,18 @@ const statusKeys={
 $("trackingForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const name=$("trackName").value.trim();
+ const orderId=$("trackOrderId").value.trim();
  const phone="07"+$("trackPhone").value.trim();
+
  const button=$("trackButton");
  const results=$("trackingResults");
 
- if(!name||!/^07[0-9]{9}$/.test(phone)){
+ if(
+  !orderId ||
+  orderId.length>150 ||
+  orderId.includes("/") ||
+  !/^07[0-9]{9}$/.test(phone)
+ ){
   results.innerHTML=`<div class="tracking-error">${tr("trackError")}</div>`;
   return;
  }
@@ -1273,45 +1325,88 @@ $("trackingForm").addEventListener("submit",async e=>{
     "Content-Type":"application/json",
     "apikey":TRACK_KEY
    },
-   body:JSON.stringify({name,phone})
+   body:JSON.stringify({
+    phone,
+    orderId
+   })
   });
 
   const data=await response.json();
 
-  if(!response.ok||!data.success){
+  if(!response.ok || !data.success || !data.order){
+   if(response.status===404){
+    results.innerHTML=`<div class="empty">${tr("noOrders")}</div>`;
+    return;
+   }
+
    throw new Error(data.error||"Tracking error");
   }
 
-  if(!data.orders||data.orders.length===0){
-   results.innerHTML=`<div class="empty">${tr("noOrders")}</div>`;
-   return;
+  const order=data.order;
+
+  const items=(order.items||[]).map(item=>`
+   <div>
+    ${safeText(item.name)}
+    × ${Number(item.quantity||0)}
+    — ${money(Number(item.price||0)*Number(item.quantity||0))}
+   </div>
+  `).join("");
+
+  let date="—";
+
+  if(order.createdAt){
+   const parsedDate=new Date(order.createdAt);
+
+   if(!isNaN(parsedDate.getTime())){
+    date=parsedDate.toLocaleDateString(
+     currentLang==="ar"?"ar-IQ":"ku-IQ"
+    );
+   }
   }
 
-  results.innerHTML=data.orders.map(order=>{
-   const items=(order.items||[]).map(item=>`
-    <div>${safeText(item.name)} × ${Number(item.quantity||0)}
-    — ${money(Number(item.price||0)*Number(item.quantity||0))}</div>`).join("");
+  const status=statusKeys[order.status]
+   ?tr(statusKeys[order.status])
+   :safeText(order.status||"—");
 
-   const date=order.createdAt
-    ?new Date(order.createdAt).toLocaleDateString(currentLang==="ar"?"ar-IQ":"ku-IQ")
-    :"—";
+  results.innerHTML=`
+   <div class="tracking-result">
+    <strong>
+     ${tr("order")}: ${safeText(order.orderId)}
+    </strong>
 
-   const status=statusKeys[order.status]?tr(statusKeys[order.status]):order.status||"—";
+    <div>
+     ${tr("name")}: ${safeText(order.customerName||"—")}
+    </div>
 
-   return `
-    <div class="tracking-result">
-     <strong>${tr("order")}: ${safeText(order.orderId)}</strong>
-     <div>${tr("name")}: ${safeText(order.customerName)}</div>
-     <div>${tr("date")}: ${safeText(date)}</div>
-     <div>${tr("status")}: <span class="tracking-status">${safeText(status)}</span></div>
-     <div class="tracking-items"><strong>${tr("items")}</strong>${items}</div>
-     <div><strong>${tr("grandTotal")} ${money(Number(order.total||0))}</strong></div>
-    </div>`;
-  }).join("");
+    <div>
+     ${tr("date")}: ${safeText(date)}
+    </div>
+
+    <div>
+     ${tr("status")}:
+     <span class="tracking-status">${status}</span>
+    </div>
+
+    <div class="tracking-items">
+     <strong>${tr("items")}</strong>
+     ${items||"—"}
+    </div>
+
+    <div>
+     <strong>
+      ${tr("grandTotal")} ${money(order.total)}
+     </strong>
+    </div>
+   </div>
+  `;
 
  }catch(error){
   console.error("Tracking error:",error);
-  results.innerHTML=`<div class="tracking-error">${tr("trackingFail")}</div>`;
+  results.innerHTML=`
+   <div class="tracking-error">
+    ${tr("trackingFail")}
+   </div>
+  `;
 
  }finally{
   button.disabled=false;
