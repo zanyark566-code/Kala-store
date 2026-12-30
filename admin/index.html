@@ -278,7 +278,7 @@ if("serviceWorker" in navigator){
    <select id="prodCat"><option value="">پۆلێک هەڵبژێرە</option></select>
    <label>وێنەکانی کاڵا</label>
    <input id="prodImages" type="file" accept="image/*" multiple>
-   <p class="hint">دەتوانیت تا ٧ وێنە هەڵبژێریت.</p>
+   <p class="hint">دەتوانیت تا ٧ وێنە هەڵبژێریت (زۆرترین قەبارەی هەر وێنەیەک 5MB؛ بە شێوەی خۆکار بچووک دەکرێنەوە).</p>
    <div id="existingImages"></div>
    <div id="imagePreview" class="preview-grid"></div>
    <label><input id="prodStock" type="checkbox" checked style="width:auto;margin:0 5px">کاڵا بەردەستە</label>
@@ -939,24 +939,110 @@ function renderProducts(){
  });
 }
 
-/* Image selection */
+/* Image selection + auto compression + PNG alpha check */
 
-$("prodImages").addEventListener("change",()=>{
+const MAX_IMAGE_SIZE=5*1024*1024;
+const MAX_IMAGE_DIMENSION=1600;
+const IMAGE_QUALITY=0.82;
+
+function hasAlphaChannel(ctx,width,height){
+ const sampleSize=Math.min(width,height,256);
+ const scaleW=sampleSize/width;
+ const scaleH=sampleSize/height;
+ const w=Math.max(1,Math.round(width*scaleW));
+ const h=Math.max(1,Math.round(height*scaleH));
+ const tempCanvas=document.createElement("canvas");
+ tempCanvas.width=w;
+ tempCanvas.height=h;
+ const tctx=tempCanvas.getContext("2d");
+ if(!tctx)return true;
+ tctx.drawImage(ctx.canvas,0,0,w,h);
+ const data=tctx.getImageData(0,0,w,h).data;
+ for(let i=3;i<data.length;i+=4){
+  if(data[i]<255)return true;
+ }
+ return false;
+}
+
+async function compressImageFile(file){
+ if(!file.type.startsWith("image/"))return file;
+
+ const bitmap=await createImageBitmap(file);
+ const {width,height}=bitmap;
+
+ const scale=Math.min(1,MAX_IMAGE_DIMENSION/Math.max(width,height));
+ const targetW=Math.max(1,Math.round(width*scale));
+ const targetH=Math.max(1,Math.round(height*scale));
+
+ const canvas=document.createElement("canvas");
+ canvas.width=targetW;
+ canvas.height=targetH;
+
+ const ctx=canvas.getContext("2d");
+ if(!ctx){
+  bitmap.close();
+  return file;
+ }
+
+ ctx.drawImage(bitmap,0,0,targetW,targetH);
+ bitmap.close();
+
+ const isPng=file.type==="image/png";
+ const keepAlpha=isPng&&hasAlphaChannel(ctx,targetW,targetH);
+ const preferredMime=keepAlpha?"image/webp":"image/jpeg";
+
+ const blob=await new Promise(resolve=>
+  canvas.toBlob(resolve,preferredMime,IMAGE_QUALITY)
+ );
+
+ if(!blob)return file;
+ if(blob.size>=file.size&&scale===1)return file;
+
+ const ext=preferredMime==="image/webp"?"webp":"jpg";
+ const baseName=file.name.replace(/\.[^.]+$/,"");
+ return new File([blob],`${baseName}.${ext}`,{type:preferredMime});
+}
+
+$("prodImages").addEventListener("change",async()=>{
  const incoming=Array.from($("prodImages").files||[]);
+ $("prodImages").value="";
+
+ if(!incoming.length)return;
+
  if(incoming.some(f=>!f.type.startsWith("image/"))){
   showMessage("prodMsg","تکایە تەنها وێنە هەڵبژێرە.");
-  $("prodImages").value="";
+  return;
+ }
+ if(incoming.some(f=>f.size>MAX_IMAGE_SIZE)){
+  showMessage("prodMsg","قەبارەی هەر وێنەیەک نابێت لە 5MB زیاتر بێت.");
   return;
  }
  if(keptImages.length+selectedFiles.length+incoming.length>7){
   showMessage("prodMsg","ژمارەی وێنەکان نابێت لە ٧ زیاتر بێت.");
-  $("prodImages").value="";
   return;
  }
- selectedFiles=[...selectedFiles,...incoming];
- $("prodImages").value="";
- showMessage("prodMsg","");
- renderImagePreviews();
+
+ const btn=$("saveProduct");
+ const prevDisabled=btn.disabled;
+ btn.disabled=true;
+ showMessage("prodMsg","بچووککردنەوەی وێنەکان...",true);
+
+ try{
+  const compressed=[];
+  for(const file of incoming){
+   compressed.push(await compressImageFile(file));
+  }
+  selectedFiles=[...selectedFiles,...compressed];
+  showMessage("prodMsg","");
+  renderImagePreviews();
+ }catch(err){
+  console.error("Compression error:",err);
+  selectedFiles=[...selectedFiles,...incoming];
+  showMessage("prodMsg","بچووککردنەوەی خۆکار تەواو نەبوو؛ وێنە ڕەسەنەکان هەڵگیران.");
+  renderImagePreviews();
+ }finally{
+  btn.disabled=prevDisabled;
+ }
 });
 
 function renderImagePreviews(){
