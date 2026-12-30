@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "kala-shop-v2";
+const CACHE_NAME = "kala-shop-v3";
 
 const APP_FILES = [
   "/Kala-store/",
@@ -67,14 +66,14 @@ self.addEventListener("fetch", event => {
         return response;
       } catch (error) {
         const cached = await cache.match(request);
-
         if (cached) return cached;
 
         if (request.mode === "navigate") {
-          return await cache.match("/Kala-store/index.html");
+          const fallback = await cache.match("/Kala-store/index.html");
+          if (fallback) return fallback;
         }
 
-        throw error;
+        return Response.error();
       }
     })()
   );
