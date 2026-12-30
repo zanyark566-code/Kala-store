@@ -1,4 +1,3 @@
-
 const CACHE_NAME = "kala-admin-v4";
 
 const ADMIN_PATH = "/Kala-store/admin/";
