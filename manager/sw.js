@@ -1,4 +1,3 @@
-
 const CACHE_NAME = "kala-manager-v3";
 const MANAGER_PATH = "/Kala-store/manager/";
 
