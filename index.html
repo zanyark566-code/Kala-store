@@ -61,37 +61,72 @@ header{
  border-radius:20px;font-size:12px;font-weight:800;
 }
 
-/* HERO */
+/* HERO SLIDER */
 .hero{
- margin:16px 14px;padding:34px 26px;border-radius:30px;color:white;
- background:
- radial-gradient(circle at 12% 14%,rgba(255,255,255,.18) 0 65px,transparent 66px),
- radial-gradient(circle at 88% 88%,rgba(249,115,22,.42) 0 95px,transparent 96px),
- linear-gradient(135deg,#0f172a 0%,#1d4ed8 55%,#7c3aed 100%);
+ margin:16px 14px;padding:0;border-radius:30px;color:white;
  position:relative;overflow:hidden;
  box-shadow:0 20px 38px -12px rgba(29,78,216,.38);
+ background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 55%,#7c3aed 100%);
 }
-.hero:after{
+.hero-slider{
+ display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+ scroll-behavior:smooth;scrollbar-width:none;
+}
+.hero-slider::-webkit-scrollbar{display:none}
+.hero-slide{
+ flex:0 0 100%;scroll-snap-align:start;
+ padding:34px 26px 46px;position:relative;overflow:hidden;
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ text-decoration:none;color:white;min-height:260px;
+ background:
+  radial-gradient(circle at 12% 14%,rgba(255,255,255,.18) 0 65px,transparent 66px),
+  radial-gradient(circle at 88% 88%,rgba(249,115,22,.42) 0 95px,transparent 96px),
+  linear-gradient(135deg,#0f172a 0%,#1d4ed8 55%,#7c3aed 100%);
+}
+.hero-slide.has-img{background:#0f172a}
+.hero-slide img.hero-bg{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;opacity:.34;pointer-events:none;
+}
+.hero-slide:after{
  content:"KALA";position:absolute;left:-8px;bottom:-30px;
  font-size:102px;font-weight:900;color:rgba(255,255,255,.06);pointer-events:none;
  letter-spacing:2px;
 }
-.hero h1{font-size:27px;font-weight:900;margin:0 0 10px;position:relative;z-index:1;letter-spacing:-0.3px}
-.hero p{line-height:1.85;margin:0;font-size:14px;color:rgba(255,255,255,.92);position:relative;z-index:1;max-width:92%}
-.hero small{
- display:inline-flex;align-items:center;gap:6px;margin-top:20px;
- background:rgba(255,255,255,.96);
- color:var(--dark);padding:8px 16px;border-radius:30px;
- font-weight:800;font-size:13px;position:relative;z-index:1;
- box-shadow:0 8px 20px rgba(0,0,0,.16);
+.hero-slide > *:not(.hero-bg){position:relative;z-index:1}
+.hero-slide h1{font-size:27px;font-weight:900;margin:0 0 10px;letter-spacing:-0.3px}
+.hero-slide p{line-height:1.85;margin:0;font-size:14px;color:rgba(255,255,255,.92);max-width:92%}
+.hero-cta{
+ display:inline-flex;align-items:center;gap:6px;margin-top:18px;
+ background:rgba(255,255,255,.96);color:var(--dark);padding:8px 16px;border-radius:30px;
+ font-weight:800;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.16);
 }
 .hero-label{
  display:inline-flex;align-items:center;gap:6px;
  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
  backdrop-filter:blur(8px);
  padding:6px 14px;border-radius:30px;font-size:12px;font-weight:700;
- margin-bottom:14px;position:relative;z-index:1;
+ margin-bottom:14px;
 }
+.hero-arrow{
+ position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+ width:36px;height:36px;border:0;border-radius:50%;
+ background:rgba(255,255,255,.9);color:var(--dark);font-size:22px;
+ display:none;align-items:center;justify-content:center;
+ box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.hero-prev{inset-inline-start:12px}
+.hero-next{inset-inline-end:12px}
+.hero-dots{
+ position:absolute;bottom:14px;inset-inline:0;z-index:3;
+ display:none;justify-content:center;gap:6px;
+}
+.hero-dot{
+ width:8px;height:8px;border-radius:999px;border:0;padding:0;
+ background:rgba(255,255,255,.45);
+}
+.hero-dot.active{width:22px;background:#fff}
+
 .container{max-width:1100px;margin:auto;padding:14px}
 
 /* SEARCH */
@@ -404,7 +439,7 @@ footer{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px;bor
 
 /* RESPONSIVE */
 @media(max-width:400px){
- .hero h1{font-size:22px}
+ .hero-slide h1{font-size:22px}
  .product-info{padding:11px}
  .product img{height:175px}
  .nav-item{min-width:0;font-size:10px}
@@ -414,7 +449,8 @@ footer{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px;bor
 @media(min-width:650px){
  body{padding-bottom:0}
  .container{max-width:1250px;padding:24px}
- .hero{max-width:1202px;margin:24px auto;padding:48px}
+ .hero{max-width:1202px;margin:24px auto}
+ .hero-slide{padding:48px 56px 54px;min-height:290px}
  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
  .product img{height:230px}
  .product-info{padding:16px}
@@ -455,11 +491,18 @@ footer{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px;bor
  </div>
 </header>
 
-<section class="hero" id="home">
- <div class="hero-label" data-i18n="welcome">✨ بەخێربێیت بۆ بازاڕی KALA</div>
- <h1 data-i18n="heroTitle">هەموو شتێک لە یەک شوێن</h1>
- <p data-i18n="heroText">کاڵای دڵخوازت بدۆزەرەوە، بە ئاسانی هەڵیبژێرە و داواکارییەکەت بنێرە.</p>
- <small data-i18n="heroBadge">🛍️ کڕینێکی ئاسان و خێرا</small>
+<section class="hero" id="home" aria-label="پێشەکی و داشکاندنەکان">
+ <div class="hero-slider" id="heroSlider">
+  <div class="hero-slide">
+   <div class="hero-label" data-i18n="welcome">✨ بەخێربێیت بۆ بازاڕی KALA</div>
+   <h1 data-i18n="heroTitle">هەموو شتێک لە یەک شوێن</h1>
+   <p data-i18n="heroText">کاڵای دڵخوازت بدۆزەرەوە، بە ئاسانی هەڵیبژێرە و داواکارییەکەت بنێرە.</p>
+   <span class="hero-cta" data-i18n="heroBadge">🛍️ کڕینێکی ئاسان و خێرا</span>
+  </div>
+ </div>
+ <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="Previous">‹</button>
+ <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="Next">›</button>
+ <div class="hero-dots" id="heroDots"></div>
 </section>
 
 <main class="container" id="productsSection">
@@ -630,6 +673,7 @@ let products=[],categories=[],cart=[];
 let selectedCategory="all",detailProduct=null,detailImageIndex=0;
 let favorites=[],favoritesOnly=false;
 let currentLang=localStorage.getItem("kalaLanguage")==="ar"?"ar":"ckb";
+let heroIndex=0,heroTimer=null,heroScrollSync=null;
 
 const $=id=>document.getElementById(id);
 const money=n=>Math.round(Number(n)||0).toLocaleString("en-US")+" د.ع";
@@ -640,6 +684,7 @@ const T={
   heroTitle:"هەموو شتێک لە یەک شوێن",
   heroText:"کاڵای دڵخوازت بدۆزەرەوە، بە ئاسانی هەڵیبژێرە و داواکارییەکەت بنێرە.",
   heroBadge:"🛍️ کڕینێکی ئاسان و خێرا",
+  heroCta:"بینینی کاڵا و کڕین",
   products:"کاڵاکان",favorites:"دڵخوازەکان",home:"سەرەکی",
   rights:"هەموو مافەکان پارێزراون",loading:"چاوەڕێی بارکردنی کاڵاکان...",
   search:"گەڕان بە ناوی کاڵا...",all:"هەموو",favoriteFilter:"♡ دڵخوازەکان",
@@ -678,6 +723,7 @@ const T={
   heroTitle:"كل شيء في مكان واحد",
   heroText:"اعثر على منتجاتك المفضلة، واخترها بسهولة وأرسل طلبك.",
   heroBadge:"🛍️ تسوق سهل وسريع",
+  heroCta:"عرض المنتج والشراء",
   products:"المنتجات",favorites:"المفضلة",home:"الرئيسية",
   rights:"جميع الحقوق محفوظة",loading:"جاري تحميل المنتجات...",
   search:"ابحث عن منتج...",all:"الكل",favoriteFilter:"♡ المفضلة",
@@ -842,6 +888,7 @@ function applyLanguage(){
  $("sectionTitle").textContent=favoritesOnly?tr("favorites"):tr("products");
  $("favoriteFilter").textContent=favoritesOnly?tr("allProducts"):tr("favoriteFilter");
 
+ renderHeroSlider();
  renderCategories();
  renderProducts();
  updateCart();
@@ -961,6 +1008,122 @@ function imageHTML(url,alt,extra=""){
  return `<img src="${safeText(url||FALLBACK_IMAGE)}" alt="${safeText(alt||"KALA")}" ${extra} onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">`;
 }
 
+/* HERO DISCOUNT SLIDER */
+function getHeroSlides(){
+ const baseSlide={
+  type:"hero",
+  label:tr("welcome"),
+  title:tr("heroTitle"),
+  text:tr("heroText"),
+  cta:tr("heroBadge"),
+  image:"",
+  productId:""
+ };
+
+ const discountedSlides=products
+  .filter(p=>p.inStock!==false && getDiscountInfo(p).hasDiscount)
+  .slice(0,6)
+  .map(p=>{
+   const d=getDiscountInfo(p);
+   const desc=productDescription(p).trim().slice(0,120);
+   return {
+    type:"discount",
+    label:`🔥 ${tr("discountLabel")} ${d.percent}%`,
+    title:productName(p),
+    text:`${money(d.salePrice)} ← ${money(d.oldPrice)}${desc?" • "+desc:""}`,
+    cta:tr("heroCta"),
+    image:productImages(p)[0]||"",
+    productId:p.id
+   };
+  });
+
+ return [baseSlide,...discountedSlides];
+}
+
+function renderHeroSlider(){
+ const box=$("heroSlider");
+ const dots=$("heroDots");
+ if(!box||!dots)return;
+
+ const slides=getHeroSlides();
+ heroIndex=Math.max(0,Math.min(heroIndex,slides.length-1));
+
+ box.innerHTML=slides.map(s=>{
+  const img=safeImage(s.image);
+  const pid=s.productId?`data-hero-product="${safeText(s.productId)}"`:"";
+  return `
+   <a class="hero-slide ${img?"has-img":""}" href="#productsSection" ${pid}>
+    ${img?`<img class="hero-bg" src="${safeText(img)}" alt="${safeText(s.title)}">`:""}
+    <div class="hero-label">${safeText(s.label)}</div>
+    <h1>${safeText(s.title)}</h1>
+    <p>${safeText(s.text)}</p>
+    <span class="hero-cta">${safeText(s.cta)}</span>
+   </a>`;
+ }).join("");
+
+ dots.innerHTML=slides.map((_,i)=>
+  `<button type="button" class="hero-dot ${i===heroIndex?"active":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}"></button>`
+ ).join("");
+
+ const multi=slides.length>1;
+ $("heroPrev").style.display=multi?"flex":"none";
+ $("heroNext").style.display=multi?"flex":"none";
+ dots.style.display=multi?"flex":"none";
+
+ box.querySelectorAll("[data-hero-product]").forEach(el=>{
+  el.addEventListener("click",e=>{
+   const id=el.dataset.heroProduct;
+   if(products.some(p=>p.id===id)){
+    e.preventDefault();
+    showProductDetails(id);
+   }
+  });
+ });
+
+ dots.querySelectorAll("[data-hero-dot]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   goHeroSlide(Number(btn.dataset.heroDot));
+   startHeroAutoplay();
+  });
+ });
+
+ goHeroSlide(heroIndex,false);
+ startHeroAutoplay();
+}
+
+function goHeroSlide(index,smooth=true){
+ const box=$("heroSlider");
+ const slides=getHeroSlides();
+ if(!box||!slides.length)return;
+ heroIndex=(index+slides.length)%slides.length;
+ box.scrollTo({
+  left:box.clientWidth*heroIndex*(document.dir==="rtl"?-1:1),
+  behavior:smooth?"smooth":"auto"
+ });
+ $("heroDots")?.querySelectorAll(".hero-dot").forEach((d,i)=>d.classList.toggle("active",i===heroIndex));
+}
+
+function startHeroAutoplay(){
+ clearInterval(heroTimer);
+ const slides=getHeroSlides();
+ if(slides.length<=1)return;
+ heroTimer=setInterval(()=>goHeroSlide(heroIndex+1),4500);
+}
+
+$("heroPrev").addEventListener("click",()=>{goHeroSlide(heroIndex-1);startHeroAutoplay();});
+$("heroNext").addEventListener("click",()=>{goHeroSlide(heroIndex+1);startHeroAutoplay();});
+$("heroSlider").addEventListener("scroll",()=>{
+ clearTimeout(heroScrollSync);
+ heroScrollSync=setTimeout(()=>{
+  const box=$("heroSlider");
+  const slides=getHeroSlides();
+  if(!box||!box.clientWidth||slides.length<=1)return;
+  const idx=Math.round(Math.abs(box.scrollLeft)/box.clientWidth);
+  heroIndex=Math.max(0,Math.min(idx,slides.length-1));
+  $("heroDots")?.querySelectorAll(".hero-dot").forEach((d,i)=>d.classList.toggle("active",i===heroIndex));
+ },80);
+});
+
 /* FAVORITES */
 function saveFavorites(){
  try{localStorage.setItem("kalaFavorites",JSON.stringify(favorites))}
@@ -1005,6 +1168,7 @@ async function loadData(){
 
   renderCategories();
   renderProducts();
+  renderHeroSlider();
   updateFavoriteCount();
 
  }catch(error){
