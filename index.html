@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
@@ -625,7 +624,7 @@ const firebaseConfig={
 
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
-const DELIVERY_FEE=5000;
+const DELIVERY_FEE=0;
 
 let products=[],categories=[],cart=[];
 let selectedCategory="all",detailProduct=null,detailImageIndex=0;
@@ -885,22 +884,12 @@ function priceNumber(value){
  return Number.isFinite(n)?n:0;
 }
 
-/*
- DISCOUNT SYSTEM
- price = regular/original price
- discountPrice = discounted/sale price
-
- Also supports the older format:
- oldPrice = original price
- price = discounted price
-*/
 function getDiscountInfo(p){
  const regularPrice=priceNumber(p.price);
 
  const rawDiscount=p.discountPrice ?? p.discount_price;
  const discountPrice=priceNumber(rawDiscount);
 
- // New Admin discount format
  if(
   rawDiscount!==null &&
   rawDiscount!==undefined &&
@@ -920,7 +909,6 @@ function getDiscountInfo(p){
   };
  }
 
- // Older discount format compatibility
  const rawOld=
   p.oldPrice ??
   p.old_price ??
@@ -1381,7 +1369,6 @@ $("orderForm").addEventListener("submit",async e=>{
  button.textContent=tr("wait");
  message.textContent="";
 
- // Calculate order subtotal using discounted prices
  const subtotal=cart.reduce(
   (sum,p)=>sum+getEffectivePrice(p)*p.qty,
   0
@@ -1395,7 +1382,6 @@ $("orderForm").addEventListener("submit",async e=>{
   phone,
   address:$("customerAddress").value.trim(),
 
-  // Save the actual sale price in each order item
   items:cart.map(p=>({
    productId:p.id,
    name:String(productName(p)||""),
