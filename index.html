@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
@@ -542,14 +543,7 @@ footer{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px;bor
    <form id="trackingForm">
     <div class="field">
      <label data-i18n="orderIdLabel">ژمارەی داواکاری (Order ID)</label>
-     <input
-      id="trackOrderId"
-      type="text"
-      required
-      maxlength="150"
-      placeholder="ژمارەی داواکاری"
-      autocomplete="off"
-     >
+     <input id="trackOrderId" type="text" required maxlength="150" placeholder="ژمارەی داواکاری" autocomplete="off">
     </div>
 
     <div class="field">
@@ -891,15 +885,75 @@ function priceNumber(value){
  return Number.isFinite(n)?n:0;
 }
 
+/*
+ DISCOUNT SYSTEM
+ price = regular/original price
+ discountPrice = discounted/sale price
+
+ Also supports the older format:
+ oldPrice = original price
+ price = discounted price
+*/
 function getDiscountInfo(p){
- const price=priceNumber(p.price);
- const rawOld=p.oldPrice ?? p.old_price ?? p.compareAtPrice ?? p.compare_at_price;
- const oldPrice=priceNumber(rawOld);
- if(oldPrice>price && price>0){
-  const percent=Math.round(((oldPrice-price)/oldPrice)*100);
-  if(percent>0)return {hasDiscount:true,oldPrice,percent};
+ const regularPrice=priceNumber(p.price);
+
+ const rawDiscount=p.discountPrice ?? p.discount_price;
+ const discountPrice=priceNumber(rawDiscount);
+
+ // New Admin discount format
+ if(
+  rawDiscount!==null &&
+  rawDiscount!==undefined &&
+  String(rawDiscount).trim()!=="" &&
+  discountPrice>0 &&
+  regularPrice>discountPrice
+ ){
+  const percent=Math.round(
+   ((regularPrice-discountPrice)/regularPrice)*100
+  );
+
+  return {
+   hasDiscount:true,
+   oldPrice:regularPrice,
+   salePrice:discountPrice,
+   percent
+  };
  }
- return {hasDiscount:false,oldPrice:0,percent:0};
+
+ // Older discount format compatibility
+ const rawOld=
+  p.oldPrice ??
+  p.old_price ??
+  p.compareAtPrice ??
+  p.compare_at_price;
+
+ const oldPrice=priceNumber(rawOld);
+
+ if(oldPrice>regularPrice && regularPrice>0){
+  const percent=Math.round(
+   ((oldPrice-regularPrice)/oldPrice)*100
+  );
+
+  if(percent>0){
+   return {
+    hasDiscount:true,
+    oldPrice,
+    salePrice:regularPrice,
+    percent
+   };
+  }
+ }
+
+ return {
+  hasDiscount:false,
+  oldPrice:0,
+  salePrice:regularPrice,
+  percent:0
+ };
+}
+
+function getEffectivePrice(p){
+ return getDiscountInfo(p).salePrice;
 }
 
 function safeImage(value){
@@ -1045,7 +1099,7 @@ function renderProducts(){
     <div class="product-info">
      <h3>${safeText(name)}</h3>
      <div class="price">
-      <span>${money(priceNumber(p.price))}</span>
+      <span>${money(discount.salePrice)}</span>
       ${discount.hasDiscount?`<span class="old-price">${money(discount.oldPrice)}</span>`:""}
      </div>
      <button class="add" data-id="${safeText(p.id)}">${tr("add")}</button>
@@ -1133,7 +1187,7 @@ function renderProductDetails(){
   <h3>${safeText(name)}</h3>
   <div class="detail-price-wrap">
    <div class="price" style="margin:0">
-    <span>${money(priceNumber(p.price))}</span>
+    <span>${money(discount.salePrice)}</span>
     ${discount.hasDiscount?`<span class="old-price">${money(discount.oldPrice)}</span>`:""}
    </div>
    ${discount.hasDiscount?`<span class="detail-discount-badge">${tr("discountLabel")} ${discount.percent}%</span>`:""}
@@ -1242,7 +1296,7 @@ function updateCart(){
     <div class="cart-item-info">
      <strong>${safeText(productName(p))}</strong>
      <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
-      <span>${money(priceNumber(p.price))}</span>
+      <span>${money(discount.salePrice)}</span>
       ${discount.hasDiscount?`<span class="old-price">${money(discount.oldPrice)}</span>`:""}
      </div>
      <div class="qty">
@@ -1259,7 +1313,7 @@ function updateCart(){
   });
  }
 
- const subtotal=cart.reduce((sum,p)=>sum+priceNumber(p.price)*p.qty,0);
+ const subtotal=cart.reduce((sum,p)=>sum+getEffectivePrice(p)*p.qty,0);
  const delivery=cart.length?DELIVERY_FEE:0;
  const total=subtotal+delivery;
  $("cartTotal").textContent=money(total);
@@ -1327,7 +1381,12 @@ $("orderForm").addEventListener("submit",async e=>{
  button.textContent=tr("wait");
  message.textContent="";
 
- const subtotal=cart.reduce((sum,p)=>sum+priceNumber(p.price)*p.qty,0);
+ // Calculate order subtotal using discounted prices
+ const subtotal=cart.reduce(
+  (sum,p)=>sum+getEffectivePrice(p)*p.qty,
+  0
+ );
+
  const deliveryFee=DELIVERY_FEE;
  const total=subtotal+deliveryFee;
 
@@ -1335,13 +1394,18 @@ $("orderForm").addEventListener("submit",async e=>{
   customerName:$("customerName").value.trim(),
   phone,
   address:$("customerAddress").value.trim(),
+
+  // Save the actual sale price in each order item
   items:cart.map(p=>({
    productId:p.id,
    name:String(productName(p)||""),
-   price:priceNumber(p.price),
+   price:getEffectivePrice(p),
    quantity:p.qty
   })),
-  subtotal,deliveryFee,total,
+
+  subtotal,
+  deliveryFee,
+  total,
   status:"pending",
   createdAt:serverTimestamp()
  };
