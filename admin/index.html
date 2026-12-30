@@ -1524,7 +1524,10 @@ function renderOrders(){
   div.className="item";
 
   const items=Array.isArray(o.items)?o.items:[];
-  const itemText=items.map(i=>`${safe(i.name)} × ${Number(i.quantity)||1}`).join("<br>");
+  const itemText=items.map(i=>{
+   const desc=i.description?`<br><small class="hint">${safe(i.description)}</small>`:"";
+   return `${safe(i.name)} × ${Number(i.quantity)||1}${desc}`;
+  }).join("<br>");
   const date=getOrderDate(o);
   const dateText=date?date.toLocaleString("ckb-IQ"):"بەروار نییە";
   const canChange=hasPermission("manage_orders");
@@ -1696,10 +1699,11 @@ function renderCustomerHistory(){
    items.forEach((item,index)=>{
     const qty=Math.max(0,Number(item.quantity)||1);
     const ret=Math.max(0,Math.min(qty,Number(item.returnedQuantity)||0));
+    const descHtml=item.description?`<div class="hint">${safe(item.description)}</div>`:"";
 
     const line=document.createElement("div");
     line.className="history-item";
-    line.innerHTML=`<strong>${safe(item.name||"کاڵا")}</strong><div class="hint">نرخ: ${money(item.price)} | ژمارەی کڕدراو: ${qty} | گەڕێندراوە: ${ret}</div>`;
+    line.innerHTML=`<strong>${safe(item.name||"کاڵا")}</strong>${descHtml}<div class="hint">نرخ: ${money(item.price)} | ژمارەی کڕدراو: ${qty} | گەڕێندراوە: ${ret}</div>`;
 
     if(hasPermission("manage_orders")){
      const label=document.createElement("label");
