@@ -144,7 +144,7 @@ if("serviceWorker" in navigator){
 
 <header>
  <h2>KALA Admin</h2>
- <button id="logoutBtn" class="logout hidden">چوونەدەرەوە</button>
+ <button id="logoutBtn" type="button" class="logout hidden">چوونەدەرەوە</button>
 </header>
 
 <div class="container">
@@ -154,7 +154,7 @@ if("serviceWorker" in navigator){
  <input id="email" type="email" placeholder="ئیمەیڵی ئەدمین">
  <label>وشەی نهێنی</label>
  <input id="password" type="password" placeholder="وشەی نهێنی">
- <button id="loginBtn" style="width:100%">چوونەژوورەوە</button>
+ <button id="loginBtn" type="button" style="width:100%">چوونەژوورەوە</button>
  <button id="resetPasswordBtn" type="button" style="width:100%;margin-top:10px;background:#eaf6ee;color:#087d49">پاسۆردت لەبیرچووە؟ نوێکردنەوەی پاسۆرد</button>
  <p id="authMsg" class="msg"></p>
 </div>
@@ -171,7 +171,7 @@ if("serviceWorker" in navigator){
    <div class="hint">ژمارەی داواکارییەکانی پێویستیان بە ئامادەکردنە</div>
   </div>
   <div class="new-orders-number" id="newOrdersTop">0</div>
-  <button id="openNewOrders">بینین</button>
+  <button id="openNewOrders" type="button">بینین</button>
  </div>
 
  <div id="statsArea">
@@ -228,10 +228,10 @@ if("serviceWorker" in navigator){
  </div>
 
  <div class="tabs" style="margin-top:18px">
-  <button class="tab active" data-tab="products" id="productsTab">کاڵاکان</button>
-  <button class="tab" data-tab="categories" id="categoriesTab">پۆلەکان</button>
-  <button class="tab" data-tab="orders" id="ordersTab">داواکارییەکان</button>
-  <button class="tab" data-tab="history" id="historyTab">مێژووی کڕیاران</button>
+  <button class="tab active" type="button" data-tab="products" id="productsTab">کاڵاکان</button>
+  <button class="tab" type="button" data-tab="categories" id="categoriesTab">پۆلەکان</button>
+  <button class="tab" type="button" data-tab="orders" id="ordersTab">داواکارییەکان</button>
+  <button class="tab" type="button" data-tab="history" id="historyTab">مێژووی کڕیاران</button>
  </div>
 
  <section id="products" class="section active">
@@ -282,8 +282,8 @@ if("serviceWorker" in navigator){
    <div id="existingImages"></div>
    <div id="imagePreview" class="preview-grid"></div>
    <label><input id="prodStock" type="checkbox" checked style="width:auto;margin:0 5px">کاڵا بەردەستە</label>
-   <button id="saveProduct" style="width:100%;margin-top:15px">پاشەکەوتکردن</button>
-   <button id="cancelEdit" class="delete hidden" style="width:100%;margin-top:8px">پاشگەزبوونەوە لە دەستکاری</button>
+   <button id="saveProduct" type="button" style="width:100%;margin-top:15px">پاشەکەوتکردن</button>
+   <button id="cancelEdit" type="button" class="delete hidden" style="width:100%;margin-top:8px">پاشگەزبوونەوە لە دەستکاری</button>
    <p id="prodMsg" class="msg"></p>
   </div>
   <div class="card" id="productListCard">
@@ -309,7 +309,7 @@ if("serviceWorker" in navigator){
     </div>
    </div>
    <p class="hint">دەتوانیت ناوی عەرەبی خۆکارانە وەربگێڕیت، پاشان دەستکاری بکەیت.</p>
-   <button id="addCatBtn" style="width:100%">زیادکردنی پۆل</button>
+   <button id="addCatBtn" type="button" style="width:100%">زیادکردنی پۆل</button>
    <p id="catMsg" class="msg"></p>
   </div>
   <div class="card">
@@ -322,14 +322,14 @@ if("serviceWorker" in navigator){
  <section id="orders" class="section">
   <div class="card">
    <h3>🛍️ بەڕێوەبردنی داواکارییەکان</h3>
-   <button id="refreshOrders" style="width:100%">نوێکردنەوەی لیست</button>
+   <button id="refreshOrders" type="button" style="width:100%">نوێکردنەوەی لیست</button>
    <div class="order-filter-wrap">
-    <button class="tab active orderFilter" data-status="all">هەموو</button>
-    <button class="tab orderFilter" data-status="pending">نوێکان</button>
-    <button class="tab orderFilter" data-status="confirmed">پەسەندکراوەکان</button>
-    <button class="tab orderFilter" data-status="shipped">نێردراوەکان</button>
-    <button class="tab orderFilter" data-status="delivered">گەیشتووەکان</button>
-    <button class="tab orderFilter" data-status="cancelled">هەڵوەشێنراوەکان</button>
+    <button class="tab active orderFilter" type="button" data-status="all">هەموو</button>
+    <button class="tab orderFilter" type="button" data-status="pending">نوێکان</button>
+    <button class="tab orderFilter" type="button" data-status="confirmed">پەسەندکراوەکان</button>
+    <button class="tab orderFilter" type="button" data-status="shipped">نێردراوەکان</button>
+    <button class="tab orderFilter" type="button" data-status="delivered">گەیشتووەکان</button>
+    <button class="tab orderFilter" type="button" data-status="cancelled">هەڵوەشێنراوەکان</button>
    </div>
    <div id="orderList"><div class="empty">بارکردن...</div></div>
   </div>
@@ -389,12 +389,6 @@ function safe(value){
 
 function money(value){
  return Number(value||0).toLocaleString("en-US")+" د.ع";
-}
-
-function getEffectivePrice(product){
- const regular=Number(product?.price)||0;
- const discount=Number(product?.discountPrice);
- return Number.isFinite(discount)&&discount>0&&discount<regular?discount:regular;
 }
 
 function isOwner(){
@@ -675,9 +669,6 @@ async function uploadImage(file){
 function categoryCkb(c){
  return c.name_ckb||c.name||c.name_ar||"";
 }
-function categoryAr(c){
- return c.name_ar||c.name_ckb||c.name||"";
-}
 function categoryLabel(c){
  return categoryCkb(c);
 }
@@ -748,6 +739,7 @@ function renderCategoryProducts(){
  title.textContent="📦 "+categoryLabel(category)+" — "+list.length+" کاڵا";
  heading.appendChild(title);
  const del=document.createElement("button");
+ del.type="button";
  del.className="delete";
  del.textContent="سڕینەوەی پۆل";
  del.onclick=()=>deleteCategory(category.id,categoryLabel(category));
@@ -890,6 +882,7 @@ function createProductCard(p){
  const actions=div.querySelector(".actions");
  if(hasPermission("edit_products")){
   const b=document.createElement("button");
+  b.type="button";
   b.className="edit";
   b.textContent="دەستکاری";
   b.onclick=()=>editProduct(p.id);
@@ -897,6 +890,7 @@ function createProductCard(p){
  }
  if(hasPermission("delete_products")){
   const b=document.createElement("button");
+  b.type="button";
   b.className="delete";
   b.textContent="سڕینەوە";
   b.onclick=()=>deleteProduct(p.id);
@@ -1055,6 +1049,7 @@ function renderImagePreviews(){
   const img=document.createElement("img");
   img.src=url;
   const b=document.createElement("button");
+  b.type="button";
   b.className="delete";
   b.textContent="لابردن";
   b.onclick=()=>{
@@ -1212,6 +1207,8 @@ function editProduct(id){
  const p=products.find(x=>x.id===id);
  if(!p)return;
 
+ openTab("products");
+
  editingId=id;
  const mode=p.languageMode||(p.name_ar&&!p.name_ckb?"ar":"ckb");
 
@@ -1241,7 +1238,7 @@ function editProduct(id){
  $("cancelEdit").classList.remove("hidden");
 
  showMessage("prodMsg","");
- $("products").scrollIntoView({behavior:"smooth"});
+ $("productEditor").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function resetProductForm(){
@@ -1541,7 +1538,7 @@ function renderOrders(){
    <p>کاڵاکان:<br>${itemText}</p>
    <strong>کۆی گشتی: ${money(o.total)}</strong>
    <div class="order-status"><label>دۆخی داواکاری</label><select class="statusSelect" ${canChange?"":"disabled"}>${statuses.map(s=>`<option value="${s[0]}" ${o.status===s[0]?"selected":""}>${s[1]}</option>`).join("")}</select></div>
-   ${canChange?'<button class="saveStatus" style="width:100%">پاشەکەوتکردنی دۆخ</button>':'<p class="hint">تەنها مافی بینینی ئەم داواکارییە هەتە.</p>'}`;
+   ${canChange?'<button class="saveStatus" type="button" style="width:100%">پاشەکەوتکردنی دۆخ</button>':'<p class="hint">تەنها مافی بینینی ئەم داواکارییە هەتە.</p>'}`;
 
   const save=div.querySelector(".saveStatus");
 
@@ -1669,6 +1666,7 @@ function renderCustomerHistory(){
   details.className="customer-details";
 
   const toggle=document.createElement("button");
+  toggle.type="button";
   toggle.textContent="بینینی مێژووی کڕین";
 
   const content=document.createElement("div");
@@ -1727,6 +1725,7 @@ function renderCustomerHistory(){
 
    if(hasPermission("manage_orders")&&items.length){
     const save=document.createElement("button");
+    save.type="button";
     save.className="return-save";
     save.textContent="پاشەکەوتکردنی گەڕاندنەوە";
 
