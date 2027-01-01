@@ -1527,6 +1527,7 @@ function renderOrders(){
   }).join("<br>");
   const date=getOrderDate(o);
   const dateText=date?date.toLocaleString("ckb-IQ"):"بەروار نییە";
+  const noteText=String(o.note||"").trim();
   const canChange=hasPermission("manage_orders");
 
   div.innerHTML=`
@@ -1534,6 +1535,7 @@ function renderOrders(){
    <p>کڕیار: ${safe(o.customerName)}</p>
    <p>مۆبایل: ${safe(o.phone)}</p>
    <p>ناونیشان: ${safe(o.address)}</p>
+   ${noteText?`<p>تێبینی / کۆمێنت: ${safe(noteText)}</p>`:""}
    <p>بەروار: ${safe(dateText)}</p>
    <p>کاڵاکان:<br>${itemText}</p>
    <strong>کۆی گشتی: ${money(o.total)}</strong>
@@ -1683,6 +1685,7 @@ function renderCustomerHistory(){
 
    const date=getOrderDate(o);
    const dateText=date?date.toLocaleString("ckb-IQ"):"بەروار نییە";
+   const noteText=String(o.note||"").trim();
    const items=Array.isArray(o.items)?o.items:[];
    const statusNames={
     pending:"چاوەڕوان",
@@ -1692,7 +1695,7 @@ function renderCustomerHistory(){
     cancelled:"هەڵوەشێنراوە"
    };
 
-   orderDiv.innerHTML=`<h4>داواکاری: ${safe(o.id)}</h4><p class="hint">بەروار: ${safe(dateText)} | دۆخ: ${safe(statusNames[o.status]||o.status||"نەزانراو")}</p>`;
+   orderDiv.innerHTML=`<h4>داواکاری: ${safe(o.id)}</h4><p class="hint">بەروار: ${safe(dateText)} | دۆخ: ${safe(statusNames[o.status]||o.status||"نەزانراو")}</p>${noteText?`<p class="hint">تێبینی / کۆمێنت: ${safe(noteText)}</p>`:""}`;
 
    items.forEach((item,index)=>{
     const qty=Math.max(0,Number(item.quantity)||1);
