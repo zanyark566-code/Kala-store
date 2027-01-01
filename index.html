@@ -644,6 +644,10 @@ footer{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px;bor
     <label data-i18n="address">ناونیشانی گەیاندن</label>
     <textarea id="customerAddress" required maxlength="500" placeholder="پارێزگا، شار، گەڕەک و ناونیشان"></textarea>
    </div>
+   <div class="field">
+    <label data-i18n="note">تێبینی / کۆمێنت (ئیختیاری)</label>
+    <textarea id="customerNote" maxlength="300" placeholder="هەر تێبینی یان کۆمێنتێک بۆ گەیاندن..."></textarea>
+   </div>
    <div id="checkoutSummary" class="summary"></div>
    <button class="checkout" id="submitOrder" type="submit" data-i18n="sendOrder">ناردنی داواکاری</button>
    <div class="message" id="orderMessage"></div>
@@ -715,7 +719,10 @@ const T={
   orderIdPlaceholder:"ژمارەی داواکاری",
   fullName:"ناوی تەواو",phone:"ژمارەی مۆبایل",
   trackButton:"گەڕان بەدوای داواکاری",orderTitle:"تۆمارکردنی داواکاری",
-  address:"ناونیشانی گەیاندن",sendOrder:"ناردنی داواکاری",
+  address:"ناونیشانی گەیاندن",
+  note:"تێبینی / کۆمێنت (ئیختیاری)",
+  notePlaceholder:"هەر تێبینی یان کۆمێنتێک بۆ گەیاندن...",
+  sendOrder:"ناردنی داواکاری",
   details:"وردەکاری کاڵا",noDescription:"هیچ وەسفێک بۆ ئەم کاڵایە دانەنراوە.",
   previous:"‹ پێشوو",next:"دواتر ›",wait:"تکایە چاوەڕێ بکە...",
   emptyCartAlert:"سەبەتەکە بەتاڵە.",phoneError:"تکایە 9 ژمارەی دوای 07 بنووسە.",
@@ -753,7 +760,10 @@ const T={
   orderIdPlaceholder:"أدخل رقم الطلب",
   fullName:"الاسم الكامل",phone:"رقم الهاتف",
   trackButton:"البحث عن الطلب",orderTitle:"تسجيل الطلب",
-  address:"عنوان التوصيل",sendOrder:"إرسال الطلب",
+  address:"عنوان التوصيل",
+  note:"ملاحظة / تعليق (اختياري)",
+  notePlaceholder:"أي ملاحظة أو تعليق للتوصيل...",
+  sendOrder:"إرسال الطلب",
   details:"تفاصيل المنتج",noDescription:"لا يوجد وصف لهذا المنتج.",
   previous:"السابق ›",next:"‹ التالي",wait:"يرجى الانتظار...",
   emptyCartAlert:"السلة فارغة.",phoneError:"يرجى إدخال 9 أرقام بعد 07.",
@@ -900,6 +910,7 @@ function applyLanguage(){
  $("trackOrderId").placeholder=tr("orderIdPlaceholder");
  $("customerName").placeholder=tr("namePlaceholder");
  $("customerAddress").placeholder=tr("addressPlaceholder");
+ $("customerNote").placeholder=tr("notePlaceholder");
  $("sectionTitle").textContent=favoritesOnly?tr("favorites"):tr("products");
  $("favoriteFilter").textContent=favoritesOnly?tr("allProducts"):tr("favoriteFilter");
 
@@ -1560,6 +1571,7 @@ $("orderForm").addEventListener("submit",async e=>{
   customerName:$("customerName").value.trim(),
   phone,
   address:$("customerAddress").value.trim(),
+  note:$("customerNote").value.trim(),
 
   items:cart.map(p=>({
    productId:p.id,
